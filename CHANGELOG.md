@@ -342,6 +342,8 @@ Improvements:
 		- New default color scales: ASPRS classes and ASPRS classes with labels
 			- The 'ASPRS classes' scale will now be used by default when loading the LAS classification field
 		- Improvement of the color scale preview (better accuracy)
+	
+	- Color Scale Editor: two new buttons to select the previous and next slider (once a first slider is selected)
 
 	- Point picking dialog
 		- New shortcuts:
@@ -489,7 +491,7 @@ Bug fixes:
 	- the list of shortcuts displayed in ccViewer was outdated/wrong. It has been updated, and some shortcuts restored (+/=).
 	- some SHP files could not be opened due to longer records than specified
 	- DXF files: the 'elevation' of LWPOLYLINE entities was ignored
-	- High DPI displays with a 1.5 ratio would be badly handled (point picking, 2D labels, etc.)
+	- high DPI displays with a 1.5 ratio would be badly handled (point picking, 2D labels, etc.)
 	- the middle screen cross was not scaled on high DPI screens, making it hard to see
 	- when loading a file, the user could change the Global scale, but the value was ignored. The field will be disabled to avoid confusion
 		for the time being.
@@ -502,7 +504,7 @@ Bug fixes:
 	- the sphere detection feature of the point-pair-based-alignment tool could lead to a crash (2.14.alpha and 2.14.beta only)
 	- the Ransac Shape Detection plugin could output spheres or cylinders outside the min/max radius limits
 		(the limits were not checked after the shape refinement step), and it never refined the detected tori
-	- Custom shortcuts were applied to every action with the same name after a restart (e.g. a shortcut set on the scalar field
+	- custom shortcuts were applied to every action with the same name after a restart (e.g. a shortcut set on the scalar field
 		'Delete' action would replace the 'Del' shortcut of the main 'Delete' action)
 	- duplicating materials (during cloning, or with Cross Section for section) could lead to the loss of the texture for the source entities
 		(or the destination entity) after the other entity is removed
@@ -518,6 +520,7 @@ Bug fixes:
 	- LAS files: the unused bytes of the Extra Bytes VLR header (the 'reserved' field and the end of the user ID) were saved uninitialized, while the LAS specification requires them to be 0
 	- LAS files: the copy of the VLRs (including the Extra Bytes VLR) made when saving a file was never released
 	- ccViewer: the default OpenGL surface format was set a second time, after the application was created, replacing the one set at startup. It is now set once, as in CloudCompare.
+	- the custom labels (if any) were not copied when clicking on 'Copy' in the Color Scale Editor dialog
 
 Unresolved anomalies:
 	- 'LAS.vlrs' meta-data items saved in BIN files with any version prior to 2.14.beta cannot be restored anymore due to Qt 6

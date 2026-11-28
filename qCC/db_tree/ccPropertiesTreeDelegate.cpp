@@ -21,6 +21,7 @@
 #include "mainwindow.h"
 #include "matrixDisplayDlg.h"
 #include "sfEditDlg.h"
+#include "xRayExposureWidget.h"
 
 // CCPluginAPI
 #include <ccColorScaleEditorDlg.h>
@@ -57,7 +58,6 @@
 // qCC_glWindow
 #include <ccGLWindowInterface.h>
 #include <ccGuiParameters.h>
-#include <ccXRaySettings.h>
 
 // Qt
 #include <QAbstractItemView>
@@ -71,7 +71,6 @@
 #include <QScrollBar>
 #include <QSpinBox>
 #include <QStandardItemModel>
-#include <QToolButton>
 
 // System
 #include <cassert>
@@ -1526,58 +1525,10 @@ QWidget* ccPropertiesTreeDelegate::createEditor(QWidget*                    pare
 	break;
 	case OBJECT_CLOUD_XRAY_EXPOSURE:
 	{
-		QWidget* widget = new QWidget(parent);
-		widget->setObjectName(QStringLiteral("xRayExposureEditor"));
-		auto* layout = new QHBoxLayout(widget);
-		layout->setContentsMargins(0, 0, 0, 0);
-		auto* slider = new QSlider(Qt::Horizontal, widget);
-		slider->setObjectName(QStringLiteral("xRayExposureSlider"));
-		slider->setRange(-81, 80);
-		auto* spinBox = new QDoubleSpinBox(widget);
-		spinBox->setObjectName(QStringLiteral("xRayExposureValue"));
-		spinBox->setRange(-8.1, 8.0);
-		spinBox->setDecimals(1);
-		spinBox->setSingleStep(0.1);
-		spinBox->setSpecialValueText(tr("Default"));
-		spinBox->setValue(spinBox->minimum());
-		layout->addWidget(slider, 1);
-		layout->addWidget(spinBox);
-
-		// add reset button
-		auto* resetButton = new QToolButton(parent);
-		resetButton->setIcon(QIcon(QStringLiteral(":/CC/images/smallReset.png")));
-		resetButton->setToolTip(QObject::tr("Use default X-ray exposure"));
-		layout->addWidget(resetButton);
-
-		connect(resetButton, &QAbstractButton::clicked, widget, [spinBox]
-		        {
-			        spinBox->setValue(spinBox->minimum()); // force special value (= default)
-		        });
-
-		connect(slider, &QSlider::valueChanged, widget, [spinBox](int position)
-		        {
-			        double value = position / 10.0;
-			        spinBox->setValue(value); });
-
-		connect(spinBox, qOverload<double>(&QDoubleSpinBox::valueChanged), widget, [this, slider](double value)
-		        {
-					const QSignalBlocker blocker(slider);
-					bool defaultExposure = false;
-					if (value == -8.1) // special text/value
-					{
-						value = ccXRaySettings::Parameters().exposure;
-						defaultExposure = true;
-					}
-					slider->setValue(static_cast<int>(value * 10.0));
-
-					if (m_currentObject && m_currentObject->isKindOf(CC_TYPES::POINT_CLOUD))
-					{
-						ccPointCloud* cloud = static_cast<ccPointCloud*>(m_currentObject);
-						cloud->setXRayExposureOverride(defaultExposure ? std::numeric_limits<double>::quiet_NaN() : value);
-						const_cast<ccPropertiesTreeDelegate*>(this)->updateDisplay();
-				} });
-
-		outputWidget = widget;
+		if (m_currentObject && m_currentObject->isKindOf(CC_TYPES::POINT_CLOUD))
+		{
+			outputWidget = new xRayExposureWidget(static_cast<ccPointCloud*>(m_currentObject), parent);
+		}
 	}
 	break;
 	case OBJECT_IMAGE_ALPHA:
@@ -2165,27 +2116,15 @@ void ccPropertiesTreeDelegate::setEditorData(QWidget* editor, const QModelIndex&
 	}
 	case OBJECT_CLOUD_XRAY_EXPOSURE:
 	{
-		auto* slider  = editor->findChild<QSlider*>(QStringLiteral("xRayExposureSlider"));
-		auto* spinBox = editor->findChild<QDoubleSpinBox*>(QStringLiteral("xRayExposureValue"));
-		auto* cloud   = ccHObjectCaster::ToPointCloud(m_currentObject);
-		if (slider && spinBox && cloud)
+		xRayExposureWidget* xew = qobject_cast<xRayExposureWidget*>(editor);
+		if (!xew)
 		{
-			const QSignalBlocker sliderBlocker(slider);
-			const QSignalBlocker spinBlocker(spinBox);
-
-			double value = cloud->xRayExposureOverride();
-			if (std::isnan(value))
-			{
-				spinBox->setValue(spinBox->minimum()); // should display the special value text ("Default")
-				value = ccXRaySettings::Parameters().exposure;
-			}
-			else
-			{
-				spinBox->setValue(value);
-			}
-			slider->setValue(static_cast<int>(value * 10));
-			editor->setEnabled(cloud->isXRayEnabled());
+			assert(false);
+			return;
 		}
+
+		auto* cloud = ccHObjectCaster::ToPointCloud(m_currentObject);
+		xew->updateWith(cloud);
 		break;
 	}
 	case OBJECT_IMAGE_ALPHA:
@@ -2485,15 +2424,20 @@ void ccPropertiesTreeDelegate::updateItem(QStandardItem* item)
 		redraw = true;
 		break;
 	case OBJECT_CLOUD_XRAY:
-		if (m_currentObject->isKindOf(CC_TYPES::POINT_CLOUD))
+	{
+		ccPointCloud* cloud = ccHObjectCaster::ToPointCloud(m_currentObject);
+		assert(cloud);
+		if (cloud)
 		{
-			static_cast<ccPointCloud*>(m_currentObject)->setXRayEnabled(item->checkState() == Qt::Checked);
-			if (auto* editor = m_view ? m_view->indexWidget(m_model->index(item->row() + 1, 1)) : nullptr)
+			cloud->setXRayEnabled(item->checkState() == Qt::Checked);
+			auto* editor = (m_view ? m_view->indexWidget(m_model->index(item->row() + 1, 1)) : nullptr);
+			if (editor)
 			{
 				editor->setEnabled(item->checkState() == Qt::Checked);
 			}
-			redraw = true;
 		}
+	}
+		redraw = true;
 		break;
 	case OBJECT_SHOW_TRANS_BUFFER_PATH:
 	{

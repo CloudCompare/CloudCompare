@@ -90,6 +90,8 @@ ccColorScaleEditorDialog::ccColorScaleEditorDialog(ccColorScalesManager* manager
 	connect(m_scaleWidget, &ccColorScaleEditorWidget::stepModified, this, &ccColorScaleEditorDialog::onStepModified);
 
 	// slider editor
+	connect(m_ui->previousSliderToolButton, &QToolButton::clicked, this, &ccColorScaleEditorDialog::selectPreviousStep);
+	connect(m_ui->nextSliderToolButton, &QToolButton::clicked, this, &ccColorScaleEditorDialog::selectNextStep);
 	connect(m_ui->deleteSliderToolButton, &QToolButton::clicked, this, &ccColorScaleEditorDialog::deletecSelectedStep);
 	connect(m_ui->colorToolButton, &QToolButton::clicked, this, &ccColorScaleEditorDialog::changeSelectedStepColor);
 	connect(m_ui->valueDoubleSpinBox, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &ccColorScaleEditorDialog::changeSelectedStepValue);
@@ -341,6 +343,9 @@ void ccColorScaleEditorDialog::onStepSelected(int index)
 {
 	m_ui->selectedSliderGroupBox->setEnabled(/*m_colorScale && !m_colorScale->isReadOnly() && */ index >= 0);
 
+	m_ui->previousSliderToolButton->setEnabled(index > 0);
+	m_ui->nextSliderToolButton->setEnabled(index + 1 < m_scaleWidget->getStepCount());
+
 	m_ui->deleteSliderToolButton->setEnabled(index >= 1 && index + 1 < m_scaleWidget->getStepCount()); // don't delete the first and last steps!
 
 	if (index < 0)
@@ -407,6 +412,24 @@ void ccColorScaleEditorDialog::onStepModified(int index)
 		}
 
 		setModified(true);
+	}
+}
+
+void ccColorScaleEditorDialog::selectPreviousStep()
+{
+	int selectedIndex = m_scaleWidget->getSelectedStepIndex();
+	if (selectedIndex > 0)
+	{
+		m_scaleWidget->setSelectedStepIndex(selectedIndex - 1, false);
+	}
+}
+
+void ccColorScaleEditorDialog::selectNextStep()
+{
+	int selectedIndex = m_scaleWidget->getSelectedStepIndex();
+	if (selectedIndex + 1 < m_scaleWidget->getStepCount())
+	{
+		m_scaleWidget->setSelectedStepIndex(selectedIndex + 1, false);
 	}
 }
 
@@ -622,9 +645,21 @@ void ccColorScaleEditorDialog::copyCurrentScale()
 	}
 	m_scaleWidget->exportColorScale(scale);
 
+	// copy the custom labels (if any)
+	if (m_ui->customLabelsGroupBox->isChecked())
+	{
+		QString error = exportCustomLabelsList(scale->customLabels());
+		if (!error.isEmpty())
+		{
+			ccLog::Warning("Invalid custom labels defintion: " + error);
+		}
+	}
+
 	assert(m_manager);
 	if (m_manager)
+	{
 		m_manager->addScale(scale);
+	}
 
 	updateMainComboBox();
 

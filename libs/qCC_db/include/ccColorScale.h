@@ -160,8 +160,8 @@ class QCC_DB_LIB_API ccColorScale : public ccSerializableObject
 	//! Generates a new unique ID
 	void generateNewUuid();
 
-	//! Returns whether scale is relative or absoute
-	/** Relative means that internal 'values' are percentage.
+	//! Returns whether scale is relative or absolute
+	/** Relative means that internal 'values' are percentages (between 0.0 and 1.0).
 	 **/
 	inline bool isRelative() const
 	{
@@ -192,6 +192,20 @@ class QCC_DB_LIB_API ccColorScale : public ccSerializableObject
 	inline void setReadOnly(bool state)
 	{
 		m_readOnly = state;
+	}
+
+	//! Returns whether scale is temporary
+	/** If not temporary, the scale will be saved in persistent settings (QSettings) and restored at next startup.
+	 **/
+	inline bool isTemporary() const
+	{
+		return m_temporary;
+	}
+
+	//! Sets scale as temporary
+	inline void setTemporary(bool state)
+	{
+		m_temporary = state;
 	}
 
 	//! Color scale label (value + optional text)
@@ -397,6 +411,9 @@ class QCC_DB_LIB_API ccColorScale : public ccSerializableObject
 
 	//! Whether scale is read-only or not
 	bool m_readOnly;
+
+	//! Whether scale is temporary or not
+	bool m_temporary;
 
 	//! 'Absolute' minimum value
 	/** Only used if scale is 'absolute' (i.e. not relative).

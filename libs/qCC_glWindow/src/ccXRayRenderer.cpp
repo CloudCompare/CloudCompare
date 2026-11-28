@@ -86,11 +86,11 @@ ccXRayRenderer* ccXRayRenderer::Prepare(ccGLWindowInterface& window)
 {
 	auto* renderer = Find(window);
 
-	const auto* support = dynamic_cast<const ccXRayFilterSupport*>(window.m_activeGLFilter);
+	const auto* support = dynamic_cast<const ccXRayFilterSupport*>(window.getGlFilter());
 
 	bool requested = !(renderer && renderer->m_xRayUnavailable)
 	                 && (!support || support->supportsXRay())
-	                 && (HasVisibleXRayCloud(window.m_globalDBRoot, &window) || HasVisibleXRayCloud(window.m_winDBRoot, &window));
+	                 && (HasVisibleXRayCloud(window.getSceneDB(), &window) || HasVisibleXRayCloud(window.getOwnDB(), &window));
 	if (!requested)
 	{
 		if (renderer)
@@ -140,8 +140,8 @@ void ccXRayRenderer::Destroy(ccGLWindowInterface& window)
 void ccXRayRenderer::restoreScene()
 {
 	if (m_xRaySceneValid
-	    && m_window.m_currentLODState.level > 0
-	    && !m_window.m_stereoModeEnabled)
+	    && m_window.currentLODLevel() > 0
+	    && !m_window.stereoModeIsEnabled())
 	{
 		drawTexture(false);
 	}
@@ -256,7 +256,7 @@ bool ccXRayRenderer::init(int w, int h)
 	glFunc->glPushAttrib(GL_TEXTURE_BIT);
 	glFunc->glActiveTexture(GL_TEXTURE0);
 
-	ccFrameBufferObject* previousFbo = m_window.m_activeFbo;
+	ccFrameBufferObject* previousFbo = m_window.activeFBO();
 
 	bool success = true;
 
@@ -295,13 +295,13 @@ bool ccXRayRenderer::init(int w, int h)
 
 void ccXRayRenderer::drawClouds(ccGLDrawContext& context)
 {
-	if (m_window.m_globalDBRoot)
+	if (m_window.getSceneDB())
 	{
-		m_window.m_globalDBRoot->draw(context);
+		m_window.getSceneDB()->draw(context);
 	}
-	if (m_window.m_winDBRoot)
+	if (m_window.getOwnDB())
 	{
-		m_window.m_winDBRoot->draw(context);
+		m_window.getOwnDB()->draw(context);
 	}
 }
 
@@ -425,7 +425,7 @@ void ccXRayRenderer::draw(CC_DRAW_CONTEXT& context)
 	glFunc->glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, viewport[0], viewport[1], viewport[2], viewport[3]);
 	glFunc->glBindTexture(GL_TEXTURE_2D, 0);
 
-	ccFrameBufferObject* previousFbo = m_window.m_activeFbo;
+	ccFrameBufferObject* previousFbo = m_window.activeFBO();
 	m_xRaySceneValid                 = true;
 	m_window.bindFBO(m_xRayFbo);
 
@@ -463,8 +463,8 @@ void ccXRayRenderer::draw(CC_DRAW_CONTEXT& context)
 		xRayContext.drawingFlags &= ~CC_LOD_ACTIVATED;
 		xRayContext.currentLODLevel     = 0;
 		xRayContext.decimateCloudOnMove = context.decimateCloudOnMove
-		                                  && m_window.m_mouseMoved
-		                                  && !m_window.m_captureMode.enabled;
+		                                  && m_window.mouseHasMoved()
+		                                  && !m_window.captureModeEnabled();
 	}
 
 	drawClouds(xRayContext);

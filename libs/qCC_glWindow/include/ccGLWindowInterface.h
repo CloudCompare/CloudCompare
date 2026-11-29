@@ -60,8 +60,6 @@ struct HotZone;
 //! OpenGL 3D view interface
 class CCGLWINDOW_LIB_API ccGLWindowInterface : public ccGenericGLDisplay
 {
-	// friend class ccXRayRenderer;
-
   public:
 	//! Picking mode
 	enum PICKING_MODE
@@ -895,7 +893,7 @@ class CCGLWINDOW_LIB_API ccGLWindowInterface : public ccGenericGLDisplay
 	}
 
   public: // FBO management
-	      //! Returns the currently active FBO
+	//! Returns the currently active FBO
 	inline ccFrameBufferObject* activeFBO()
 	{
 		return m_activeFbo;

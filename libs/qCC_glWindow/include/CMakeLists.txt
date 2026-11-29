@@ -8,6 +8,7 @@ target_sources( ${PROJECT_NAME}
 		${CMAKE_CURRENT_LIST_DIR}/ccGLWindowStereo.h
 		${CMAKE_CURRENT_LIST_DIR}/ccGuiParameters.h
 		${CMAKE_CURRENT_LIST_DIR}/ccRenderingTools.h
+		${CMAKE_CURRENT_LIST_DIR}/ccXRaySettings.h
 		${CMAKE_CURRENT_LIST_DIR}/qCC_glWindow.h
 )
 

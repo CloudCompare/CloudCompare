@@ -21,6 +21,7 @@
 #include "mainwindow.h"
 #include "matrixDisplayDlg.h"
 #include "sfEditDlg.h"
+#include "xRayExposureWidget.h"
 
 // CCPluginAPI
 #include <ccColorScaleEditorDlg.h>
@@ -28,7 +29,6 @@
 
 // qCC_db
 #include <cc2DLabel.h>
-#include <cc2DViewportLabel.h>
 #include <cc2DViewportObject.h>
 #include <ccAdvancedTypes.h>
 #include <ccCameraSensor.h>
@@ -54,7 +54,6 @@
 #include <ccScalarField.h>
 #include <ccSensor.h>
 #include <ccSphere.h>
-#include <ccSubMesh.h>
 
 // qCC_glWindow
 #include <ccGLWindowInterface.h>
@@ -68,16 +67,14 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QLocale>
 #include <QPushButton>
 #include <QScrollBar>
-#include <QSlider>
 #include <QSpinBox>
 #include <QStandardItemModel>
-#include <QToolButton>
 
 // System
 #include <cassert>
+#include <cmath>
 
 class FilterMouseWheelNoFocusEvent : public QObject
 {
@@ -597,6 +594,15 @@ void ccPropertiesTreeDelegate::fillWithPointCloud(ccGenericPointCloud* _obj)
 	if (_obj->isA(CC_TYPES::POINT_CLOUD))
 	{
 		const ccPointCloud* cloud = static_cast<const ccPointCloud*>(_obj);
+
+		// x-ray mode
+		{
+			addSeparator(tr("X-ray mode"));
+			auto* item = CHECKABLE_ITEM(cloud->isXRayEnabled(), OBJECT_CLOUD_XRAY);
+			item->setToolTip(tr("Unlit point display. Adjust X-ray settings in Display Settings. Temporarily inactive while EDL is enabled."));
+			appendRow(ITEM(tr("X-ray enabled")), item);
+			appendRow(ITEM(tr("Exposure")), PERSISTENT_EDITOR(OBJECT_CLOUD_XRAY_EXPOSURE), true);
+		}
 
 		// scan grid(s)
 		size_t gridCount = cloud->gridCount();
@@ -1517,6 +1523,14 @@ QWidget* ccPropertiesTreeDelegate::createEditor(QWidget*                    pare
 		outputWidget = spinBox;
 	}
 	break;
+	case OBJECT_CLOUD_XRAY_EXPOSURE:
+	{
+		if (m_currentObject && m_currentObject->isKindOf(CC_TYPES::POINT_CLOUD))
+		{
+			outputWidget = new xRayExposureWidget(static_cast<ccPointCloud*>(m_currentObject), parent);
+		}
+	}
+	break;
 	case OBJECT_IMAGE_ALPHA:
 	{
 		QSlider* slider = new QSlider(Qt::Horizontal, parent);
@@ -2100,6 +2114,19 @@ void ccPropertiesTreeDelegate::setEditorData(QWidget* editor, const QModelIndex&
 		}
 		break;
 	}
+	case OBJECT_CLOUD_XRAY_EXPOSURE:
+	{
+		xRayExposureWidget* xew = qobject_cast<xRayExposureWidget*>(editor);
+		if (!xew)
+		{
+			assert(false);
+			return;
+		}
+
+		auto* cloud = ccHObjectCaster::ToPointCloud(m_currentObject);
+		xew->updateWith(cloud);
+		break;
+	}
 	case OBJECT_IMAGE_ALPHA:
 	{
 		QSlider* slider = qobject_cast<QSlider*>(editor);
@@ -2394,6 +2421,22 @@ void ccPropertiesTreeDelegate::updateItem(QStandardItem* item)
 		break;
 	case OBJECT_NAME_IN_3D:
 		m_currentObject->showNameIn3D(item->checkState() == Qt::Checked);
+		redraw = true;
+		break;
+	case OBJECT_CLOUD_XRAY:
+	{
+		ccPointCloud* cloud = ccHObjectCaster::ToPointCloud(m_currentObject);
+		assert(cloud);
+		if (cloud)
+		{
+			cloud->setXRayEnabled(item->checkState() == Qt::Checked);
+			auto* editor = (m_view ? m_view->indexWidget(m_model->index(item->row() + 1, 1)) : nullptr);
+			if (editor)
+			{
+				editor->setEnabled(item->checkState() == Qt::Checked);
+			}
+		}
+	}
 		redraw = true;
 		break;
 	case OBJECT_SHOW_TRANS_BUFFER_PATH:

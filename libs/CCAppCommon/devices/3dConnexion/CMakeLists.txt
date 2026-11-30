@@ -1,7 +1,9 @@
 if(WIN32)
 	option( OPTION_SUPPORT_3DMOUSE_WITH_3DxWARE "Build with 3DxWare (3D mouse support)" OFF )
 endif()
-option( OPTION_SUPPORT_3DMOUSE_WITH_HIDAPI "Build with hidapi (3D mouse support)" OFF )
+# On by default on macOS, where it needs nothing outside the repository (hidapi is vendored,
+# and the 3Dconnexion driver is loaded at run time when present). ${APPLE} is empty elsewhere, i.e. OFF.
+option( OPTION_SUPPORT_3DMOUSE_WITH_HIDAPI "Build with hidapi (3D mouse support)" ${APPLE} )
 
 if( OPTION_SUPPORT_3DMOUSE_WITH_3DxWARE ) # former 3DxWare SDK (Windows only)
 

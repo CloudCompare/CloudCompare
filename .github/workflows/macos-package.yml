@@ -67,6 +67,10 @@ jobs:
           frozen: true
           cache: true
 
+      - name: Configure
+        run: |
+          pixi run --frozen configure
+
       - name: Build
         run: |
           ulimit -n 10240

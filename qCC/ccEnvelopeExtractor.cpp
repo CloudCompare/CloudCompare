@@ -39,10 +39,12 @@
 #ifndef Q_MOC_RUN
 #if defined(emit)
 #undef emit
-#include <oneapi/tbb/parallel_for.h>
+#include <oneapi/tbb/blocked_range.h>
+#include <oneapi/tbb/parallel_reduce.h>
 #define emit // restore the macro definition of "emit", as it was defined in gtmetamacros.h
 #else
-#include <oneapi/tbb/parallel_for.h>
+#include <oneapi/tbb/blocked_range.h>
+#include <oneapi/tbb/parallel_reduce.h>
 #endif // defined(emit)
 #endif // Q_MOC_RUN
 using namespace oneapi;
@@ -109,59 +111,84 @@ static PointCoordinateType FindNearestCandidate(unsigned&                       
 	const unsigned            pointCount     = static_cast<unsigned>(points.size());
 
 #ifdef CC_CORE_LIB_USES_TBB
-	tbb::parallel_for(static_cast<unsigned int>(0), pointCount, [&](unsigned int i)
-	                  {
-		const Vertex2D& P = points[i];
-		if (pointFlags[P.index] != POINT_NOT_USED)
-			return;
+	// each task keeps its own nearest point, then they are merged
+	// (on ties, the lowest index wins, as in the sequential loop)
+	struct Candidate
+	{
+		PointCoordinateType dist2 = -1;
+		unsigned            index = 0;
+	};
+	const Candidate nearest = tbb::parallel_reduce(
+	    tbb::blocked_range<unsigned>(0, pointCount),
+	    Candidate(),
+	    [&](const tbb::blocked_range<unsigned>& range, Candidate candidate)
+	    {
+		    for (unsigned i = range.begin(); i != range.end(); ++i)
+		    {
+			    const Vertex2D& P = points[i];
+			    if (pointFlags[P.index] != POINT_NOT_USED)
+				    continue;
 
-		//skip the edge vertices!
-		if (P.index == (*itA)->index || P.index == (*itB)->index)
-		{
-			return;
-		}
+			    // skip the edge vertices!
+			    if (P.index == (*itA)->index || P.index == (*itB)->index)
+			    {
+				    continue;
+			    }
 
-		//we only consider 'inner' points
-		const CCVector2 AP = P-**itA;
-		if (AB.x * AP.y - AB.y * AP.x < 0)
-		{
-			return;
-		}
+			    // we only consider 'inner' points
+			    const CCVector2 AP = P - **itA;
+			    if (AB.x * AP.y - AB.y * AP.x < 0)
+			    {
+				    continue;
+			    }
 
-		//check the angle
-		if (minCosAngle > -1.0)
-		{
-			const CCVector2 PB = **itB - P;
-			const PointCoordinateType dotProd = AP.x * PB.x + AP.y * PB.y;
-			const PointCoordinateType minDotProd = static_cast<PointCoordinateType>(minCosAngle * std::sqrt(AP.norm2() * PB.norm2()));
-			if (dotProd < minDotProd)
-			{
-				return;
-			}
-		}
+			    // check the angle
+			    if (minCosAngle > -1.0)
+			    {
+				    const CCVector2           PB         = **itB - P;
+				    const PointCoordinateType dotProd    = AP.x * PB.x + AP.y * PB.y;
+				    const PointCoordinateType minDotProd = static_cast<PointCoordinateType>(minCosAngle * std::sqrt(AP.norm2() * PB.norm2()));
+				    if (dotProd < minDotProd)
+				    {
+					    continue;
+				    }
+			    }
 
-		const PointCoordinateType dot = AB.dot(AP); // = cos(PAB) * ||AP|| * ||AB||
-		if (dot >= 0 && dot <= squareLengthAB)
-		{
-			const CCVector2 HP = AP - AB * (dot / squareLengthAB);
-			const PointCoordinateType dist2 = HP.norm2();
-			if (minDist2 < 0 || dist2 < minDist2)
-			{
-				//the 'nearest' point must also be a valid candidate
-				//(i.e. at least one of the created edges is smaller than the original one
-				//and we don't create too small edges!)
-				const PointCoordinateType squareLengthAP = AP.norm2();
-				const PointCoordinateType squareLengthBP = (P-**itB).norm2();
-				if (	squareLengthAP >= minSquareEdgeLength
-					&&	squareLengthBP >= minSquareEdgeLength
-					&&	(allowLongerChunks || (squareLengthAP < squareLengthAB || squareLengthBP < squareLengthAB))
-					)
-				{
-					minDist2 = dist2;
-					minIndex = i;
-				}
-			}
-		} });
+			    const PointCoordinateType dot = AB.dot(AP); // = cos(PAB) * ||AP|| * ||AB||
+			    if (dot >= 0 && dot <= squareLengthAB)
+			    {
+				    const CCVector2           HP    = AP - AB * (dot / squareLengthAB);
+				    const PointCoordinateType dist2 = HP.norm2();
+				    if (candidate.dist2 < 0 || dist2 < candidate.dist2)
+				    {
+					    // the 'nearest' point must also be a valid candidate
+					    //(i.e. at least one of the created edges is smaller than the original one
+					    // and we don't create too small edges!)
+					    const PointCoordinateType squareLengthAP = AP.norm2();
+					    const PointCoordinateType squareLengthBP = (P - **itB).norm2();
+					    if (squareLengthAP >= minSquareEdgeLength
+					        && squareLengthBP >= minSquareEdgeLength
+					        && (allowLongerChunks || (squareLengthAP < squareLengthAB || squareLengthBP < squareLengthAB)))
+					    {
+						    candidate.dist2 = dist2;
+						    candidate.index = i;
+					    }
+				    }
+			    }
+		    }
+		    return candidate;
+	    },
+	    [](const Candidate& a, const Candidate& b)
+	    {
+		    if (a.dist2 < 0 || (b.dist2 >= 0 && (b.dist2 < a.dist2 || (b.dist2 == a.dist2 && b.index < a.index))))
+			    return b;
+		    return a;
+	    });
+	if (nearest.dist2 >= 0)
+	{
+		minDist2 = nearest.dist2;
+		minIndex = nearest.index;
+	}
 #else
 	for (unsigned i = 0; i < pointCount; ++i)
 	{

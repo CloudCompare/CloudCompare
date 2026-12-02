@@ -43,10 +43,13 @@ endif()
 # OpenMP
 # ------------------------------------------------------------------------------
 
-if ( NOT APPLE )
-	find_package(OpenMP QUIET)
-	if (OPENMP_FOUND)
-		message(STATUS "OpenMP found")
+find_package(OpenMP QUIET)
+if (OPENMP_FOUND)
+	message(STATUS "OpenMP found")
+	if ( APPLE )
+		# with clang, the flags alone don't add the OpenMP runtime (libomp) or its headers
+		link_libraries( OpenMP::OpenMP_C OpenMP::OpenMP_CXX )
+	else()
 		set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
 		set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 	endif()

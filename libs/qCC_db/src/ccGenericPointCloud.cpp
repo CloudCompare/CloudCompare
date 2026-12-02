@@ -30,6 +30,11 @@
 #include <Neighbourhood.h>
 #include <ReferenceCloud.h>
 
+// System
+#include <atomic>
+#include <limits>
+#include <mutex>
+
 #ifdef CC_CORE_LIB_USES_TBB
 #include <oneapi/tbb/parallel_for.h>
 using namespace oneapi;
@@ -412,6 +417,10 @@ bool ccGenericPointCloud::pointPicking(const CCVector2d&           clickPos,
 		}
 
 		int pointCount = static_cast<int>(size());
+
+		// the loop may run in parallel
+		std::mutex          nearestMutex;
+		std::atomic<double> nearestSquareDistCopy(std::numeric_limits<double>::max()); // lets farther points skip the lock
 #ifdef CC_CORE_LIB_USES_TBB
 		tbb::parallel_for(0, pointCount, [&](int i)
 #else
@@ -454,10 +463,16 @@ bool ccGenericPointCloud::pointPicking(const CCVector2d&           clickPos,
 				    && std::abs(Q2D.y - clickPos.y) <= pickHeight)
 				{
 					const double squareDist = CCVector3d(X.x - P->x, X.y - P->y, X.z - P->z).norm2d();
-					if (nearestPointIndex < 0 || squareDist < nearestSquareDist)
+					if (squareDist <= nearestSquareDistCopy.load(std::memory_order_relaxed))
 					{
-						nearestSquareDist = squareDist;
-						nearestPointIndex = i;
+						std::lock_guard<std::mutex> lock(nearestMutex);
+						// on ties, keep the lowest index (as a sequential loop would)
+						if (nearestPointIndex < 0 || squareDist < nearestSquareDist || (squareDist == nearestSquareDist && i < nearestPointIndex))
+						{
+							nearestSquareDist = squareDist;
+							nearestPointIndex = i;
+							nearestSquareDistCopy.store(squareDist, std::memory_order_relaxed);
+						}
 					}
 				}
 			} }

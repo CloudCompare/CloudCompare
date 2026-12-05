@@ -949,6 +949,11 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 		for (unsigned i = 0; i < skipLines;)
 		{
 			QString currentLine = stream.readLine();
+			if (currentLine.isNull())
+			{
+				// end of file
+				break;
+			}
 			if (currentLine.isEmpty())
 			{
 				// empty lines are ignored

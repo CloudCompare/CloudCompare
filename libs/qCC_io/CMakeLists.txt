@@ -44,6 +44,9 @@ target_link_libraries( ${PROJECT_NAME}
 		Qt::Concurrent
 )
 
+# fast_float (header only): fast and exact conversion of numbers for the ASCII filter
+target_include_directories( ${PROJECT_NAME} PRIVATE extern/fast_float )
+
 if( OPTION_USE_GDAL )
 	target_link_GDAL( ${PROJECT_NAME} )
 endif()

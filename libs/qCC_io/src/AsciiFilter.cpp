@@ -36,12 +36,22 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSharedPointer>
+#include <QStringConverter>
 #include <QTextStream>
+
+// fast_float
+#include <fast_float.h>
 
 // System
 #include <algorithm>
 #include <cassert>
+#include <cfloat>
+#include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <new>
+#include <string_view>
+#include <vector>
 
 // Semi-persistent parameters
 static int  s_defaultSkippedLineCount = 0;
@@ -135,6 +145,420 @@ namespace
 
 	  private:
 		QIODevice& m_source;
+	};
+
+	//! Returns whether a character is a white space for QString::simplified (ASCII characters only)
+	inline bool IsAsciiSpace(char c)
+	{
+		return c == ' ' || (c >= '\t' && c <= '\r');
+	}
+
+	//! Returns whether some bytes are all ASCII characters
+	bool IsAscii(const char* begin, const char* end)
+	{
+		// 8 bytes at a time
+		for (; end - begin >= 8; begin += 8)
+		{
+			uint64_t word;
+			std::memcpy(&word, begin, 8);
+			if (word & 0x8080808080808080ULL)
+			{
+				return false;
+			}
+		}
+		for (; begin != end; ++begin)
+		{
+			if (static_cast<unsigned char>(*begin) & 0x80)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	//! Converts a number the same way as QLocale::toDouble, but only for the usual formats
+	/** Handles plain decimal numbers (optional '-' sign, digits, decimal point, exponent), possibly
+	    surrounded by spaces. Anything else (thousands separators, '+' sign, inf, nan, out of range
+	    values, etc.) returns false, and must go through QLocale::toDouble. Both conversions are
+	    correctly rounded, so they give the very same values.
+	**/
+	bool ParseUsualNumber(std::string_view text, char decimalPoint, double& value)
+	{
+		// QLocale::toDouble ignores the leading and trailing white spaces
+		const char* begin = text.data();
+		const char* end   = begin + text.size();
+		while (begin != end && *begin == ' ')
+			++begin;
+		while (end != begin && end[-1] == ' ')
+			--end;
+
+		// fast_float rejects the '+' sign, thousands separators, hexadecimal values, etc.
+		const fast_float::parse_options options(fast_float::chars_format::general, decimalPoint);
+		const auto                      result = fast_float::from_chars_advanced(begin, end, value, options);
+		if (result.ec != std::errc() || result.ptr != end || !std::isfinite(value))
+		{
+			// invalid, inf, nan or overflow
+			return false;
+		}
+
+		if (value == 0)
+		{
+			// underflow?
+			for (const char* p = begin; p != end && *p != 'e' && *p != 'E'; ++p)
+			{
+				if (*p >= '1' && *p <= '9')
+				{
+					return false;
+				}
+			}
+		}
+		else if (std::fabs(value) < DBL_MIN)
+		{
+			// subnormal values are left to QLocale
+			return false;
+		}
+
+		return true;
+	}
+
+	//! Converts an integer the same way as QString::toInt, but only for plain integers
+	bool ParsePlainInteger(std::string_view text, int& value)
+	{
+		const char* p   = text.data();
+		const char* end = p + text.size();
+		bool        neg = (p != end && *p == '-');
+		if (neg)
+			++p;
+		if (p == end || end - p > 9) // up to 9 digits: no overflow
+		{
+			return false;
+		}
+		int result = 0;
+		for (; p != end; ++p)
+		{
+			if (*p < '0' || *p > '9')
+			{
+				return false;
+			}
+			result = result * 10 + (*p - '0');
+		}
+		value = neg ? -result : result;
+		return true;
+	}
+
+	//! The parts of a line, converted the same way as with QString and QLocale
+	/** The parts of pure ASCII lines are kept as bytes and the usual numbers are converted
+	    much faster. The other parts and lines go through QString and QLocale, as before.
+	**/
+	class LineParts
+	{
+	  public:
+		LineParts(const QLocale& locale, bool commaAsDecimal)
+		    : m_locale(locale)
+		    , m_decimalPoint(commaAsDecimal ? ',' : '.')
+		{
+		}
+
+		//! Splits an ASCII line the same way as QString::simplified().split(separator)
+		void splitAscii(const char* begin, const char* end, char separator)
+		{
+			m_useQString = false;
+			m_asciiParts.clear();
+
+			if (separator == ' ')
+			{
+				// the parts are simply the sequences of non white space characters
+				const char* p = begin;
+				while (true)
+				{
+					while (p != end && IsAsciiSpace(*p))
+						++p;
+					if (p == end)
+						break;
+					const char* partStart = p;
+					while (p != end && !IsAsciiSpace(*p))
+						++p;
+					m_asciiParts.emplace_back(partStart, static_cast<size_t>(p - partStart));
+				}
+				if (m_asciiParts.empty())
+				{
+					// a blank line gives one empty part
+					m_asciiParts.emplace_back(begin, 0);
+				}
+				return;
+			}
+
+			// simplify (no leading or trailing white space, and single spaces in between) and split at once
+			m_buffer.resize(static_cast<size_t>(end - begin));
+			char* const start        = m_buffer.data();
+			char*       out          = start;
+			const char* partStart    = start;
+			bool        pendingSpace = false;
+			for (const char* p = begin; p != end; ++p)
+			{
+				if (IsAsciiSpace(*p))
+				{
+					pendingSpace = (out != start);
+					continue;
+				}
+				if (pendingSpace)
+				{
+					*out++       = ' ';
+					pendingSpace = false;
+				}
+				if (*p == separator)
+				{
+					m_asciiParts.emplace_back(partStart, static_cast<size_t>(out - partStart));
+					partStart = out + 1;
+				}
+				*out++ = *p;
+			}
+			m_asciiParts.emplace_back(partStart, static_cast<size_t>(out - partStart));
+		}
+
+		//! Splits a line with QString (as before)
+		void split(const QString& line, char separator)
+		{
+			m_useQString   = true;
+			m_qStringParts = line.simplified().split(separator);
+		}
+
+		int size() const
+		{
+			return m_useQString ? static_cast<int>(m_qStringParts.size()) : static_cast<int>(m_asciiParts.size());
+		}
+
+		QString text(int i) const
+		{
+			if (m_useQString)
+			{
+				return m_qStringParts[i];
+			}
+			return QString::fromLatin1(m_asciiParts[i].data(), static_cast<qsizetype>(m_asciiParts[i].size()));
+		}
+
+		//! Same as QLocale::toDouble
+		double toDouble(int i, bool* ok = nullptr) const
+		{
+			double value = 0.0;
+			if (!m_useQString && ParseUsualNumber(m_asciiParts[i], m_decimalPoint, value))
+			{
+				if (ok)
+					*ok = true;
+				return value;
+			}
+			return m_locale.toDouble(text(i), ok);
+		}
+
+		//! Same as QLocale::toFloat
+		float toFloat(int i) const
+		{
+			double value = 0.0;
+			if (!m_useQString && ParseUsualNumber(m_asciiParts[i], m_decimalPoint, value) && std::fabs(value) <= FLT_MAX)
+			{
+				return static_cast<float>(value);
+			}
+			return m_locale.toFloat(text(i));
+		}
+
+		//! Same as QString::toInt
+		int toInt(int i) const
+		{
+			int value = 0;
+			if (!m_useQString && ParsePlainInteger(m_asciiParts[i], value))
+			{
+				return value;
+			}
+			return text(i).toInt();
+		}
+
+	  private:
+		const QLocale&                m_locale;
+		const char                    m_decimalPoint;
+		bool                          m_useQString = false;
+		std::vector<char>             m_buffer;
+		std::vector<std::string_view> m_asciiParts;
+		QStringList                   m_qStringParts;
+	};
+
+	//! Reads the lines of a text stream the same way as QTextStream::readLine, but much faster
+	/** The data is read as raw bytes: pure ASCII lines are used as is, the other ones are decoded
+	    as UTF-8 (as QTextStream does). Data in another encoding (UTF-16 or UTF-32 byte order mark)
+	    is still read with the QTextStream.
+	**/
+	class LineReader
+	{
+	  public:
+		explicit LineReader(QTextStream& stream)
+		    : m_stream(stream)
+		{
+			QIODevice* device = stream.device();
+			if (device && stream.encoding() == QStringConverter::Utf8 && device->seek(0))
+			{
+				unsigned char bom[4] = {0, 0, 0, 0};
+				const qint64  count  = device->peek(reinterpret_cast<char*>(bom), 4);
+				const bool    utf16  = (count >= 2 && ((bom[0] == 0xFF && bom[1] == 0xFE) || (bom[0] == 0xFE && bom[1] == 0xFF)));
+				const bool    utf32  = (count == 4 && bom[0] == 0 && bom[1] == 0 && bom[2] == 0xFE && bom[3] == 0xFF);
+				if (!utf16 && !utf32)
+				{
+					m_device = device;
+					if (count >= 3 && bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF)
+					{
+						// QTextStream skips the UTF-8 byte order mark
+						char skipped[3];
+						device->read(skipped, 3);
+					}
+				}
+			}
+			if (!m_device)
+			{
+				m_stream.seek(0);
+			}
+		}
+
+		//! Reads the next line, returns false at the end of the data or if there is not enough memory (see outOfMemory)
+		bool next()
+		{
+			if (m_outOfMemory)
+			{
+				return false;
+			}
+
+			try
+			{
+				if (!m_device)
+				{
+					m_line    = m_stream.readLine();
+					m_isAscii = false;
+					return !m_line.isNull();
+				}
+
+				size_t searchPos = m_pos; // where to look for the end of the line
+				while (true)
+				{
+					const char* start = m_buffer.data() + m_pos;
+					const char* end   = m_buffer.data() + m_end;
+					const char* lf    = (searchPos != m_end ? static_cast<const char*>(std::memchr(m_buffer.data() + searchPos, '\n', m_end - searchPos)) : nullptr);
+					if (lf || (m_atEnd && start != end))
+					{
+						const char* lineEnd = (lf ? lf : end);
+						if (lineEnd != start && lineEnd[-1] == '\r')
+						{
+							// QTextStream drops the CR of a CRLF line ending (and a CR at the very end)
+							--lineEnd;
+						}
+						m_lineBegin = start;
+						m_lineEnd   = lineEnd;
+						m_isAscii   = IsAscii(start, lineEnd);
+						if (!m_isAscii)
+						{
+							m_line = QString::fromUtf8(start, static_cast<qsizetype>(lineEnd - start));
+						}
+						m_pos = (lf ? static_cast<size_t>(lf - m_buffer.data()) + 1 : m_end);
+						return true;
+					}
+					if (m_atEnd)
+					{
+						return false;
+					}
+					// the incomplete line will be moved to the start of the buffer (no need to search it again)
+					searchPos = m_end - m_pos;
+					refill();
+				}
+			}
+			catch (const std::bad_alloc&)
+			{
+				m_outOfMemory = true;
+				return false;
+			}
+		}
+
+		//! Whether the reading stopped because there was not enough memory
+		bool outOfMemory() const
+		{
+			return m_outOfMemory;
+		}
+
+		bool isEmpty() const
+		{
+			return m_isAscii ? (m_lineBegin == m_lineEnd) : m_line.isEmpty();
+		}
+
+		bool isComment() const
+		{
+			return m_isAscii ? (m_lineEnd - m_lineBegin >= 2 && m_lineBegin[0] == '/' && m_lineBegin[1] == '/') : m_line.startsWith("//");
+		}
+
+		//! Number of characters (as in a QString)
+		qint64 size() const
+		{
+			return m_isAscii ? static_cast<qint64>(m_lineEnd - m_lineBegin) : static_cast<qint64>(m_line.size());
+		}
+
+		//! Splits the current line, returns false if there is not enough memory
+		bool split(char separator, LineParts& parts) const
+		{
+			try
+			{
+				if (m_isAscii)
+				{
+					parts.splitAscii(m_lineBegin, m_lineEnd, separator);
+				}
+				else
+				{
+					parts.split(m_line, separator);
+				}
+			}
+			catch (const std::bad_alloc&)
+			{
+				return false;
+			}
+			return true;
+		}
+
+	  private:
+		void refill()
+		{
+			// keep the incomplete line
+			if (m_pos != 0)
+			{
+				const size_t remaining = m_end - m_pos;
+				std::memmove(m_buffer.data(), m_buffer.data() + m_pos, remaining);
+				m_pos = 0;
+				m_end = remaining;
+			}
+			if (m_buffer.size() - m_end < c_blockSize)
+			{
+				// first block, or very long line
+				m_buffer.resize(m_end + c_blockSize);
+			}
+
+			const qint64 bytesRead = m_device->read(m_buffer.data() + m_end, static_cast<qint64>(m_buffer.size() - m_end));
+			if (bytesRead <= 0)
+			{
+				m_atEnd = true;
+			}
+			else
+			{
+				m_end += static_cast<size_t>(bytesRead);
+			}
+		}
+
+		static constexpr size_t c_blockSize = 1 << 20;
+
+		QTextStream&      m_stream;
+		QIODevice*        m_device = nullptr;
+		std::vector<char> m_buffer;
+		size_t            m_pos         = 0;
+		size_t            m_end         = 0;
+		bool              m_atEnd       = false;
+		bool              m_outOfMemory = false;
+
+		// current line
+		const char* m_lineBegin = nullptr;
+		const char* m_lineEnd   = nullptr;
+		bool        m_isAscii   = false;
+		QString     m_line;
 	};
 } // namespace
 
@@ -940,21 +1364,25 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 		return CC_FERR_NOT_ENOUGH_MEMORY;
 	}
 
-	// just in case
-	stream.seek(0);
-	qint64 charactersRead = 0;
+	// reads the data from the start
+	LineReader reader(stream);
+	qint64     charactersRead = 0;
 
 	// we skip lines as defined on input
 	{
 		for (unsigned i = 0; i < skipLines;)
 		{
-			QString currentLine = stream.readLine();
-			if (currentLine.isEmpty())
+			if (!reader.next())
+			{
+				// end of file (or not enough memory: reported below)
+				break;
+			}
+			if (reader.isEmpty())
 			{
 				// empty lines are ignored
 				continue;
 			}
-			charactersRead += currentLine.size();
+			charactersRead += reader.size();
 			++i;
 		}
 	}
@@ -983,23 +1411,28 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 
 	CC_FILE_ERROR result = CC_FERR_NO_ERROR;
 
-	QLocale locale(commaAsDecimal ? QLocale::French : QLocale::English);
+	QLocale   locale(commaAsDecimal ? QLocale::French : QLocale::English);
+	LineParts parts(locale, commaAsDecimal);
 
 	// main process
 	unsigned nextLimit = /*cloudChunkPos+*/ cloudChunkSize;
 	while (true)
 	{
 		// read next line
-		QString currentLine = stream.readLine();
-		if (currentLine.isNull())
+		if (!reader.next())
 		{
-			// end of file
+			if (reader.outOfMemory())
+			{
+				ccLog::Error("Not enough memory! Process stopped ...");
+				result = CC_FERR_NOT_ENOUGH_MEMORY;
+			}
+			// else end of file
 			break;
 		}
-		charactersRead += currentLine.size();
+		charactersRead += reader.size();
 		++linesRead;
 
-		if (currentLine.isEmpty() || currentLine.startsWith("//"))
+		if (reader.isEmpty() || reader.isComment())
 		{
 			// empty lines and comments are ignored
 			continue;
@@ -1083,7 +1516,12 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 		}
 
 		// we split current line
-		QStringList parts = currentLine.simplified().split(separator);
+		if (!reader.split(separator, parts))
+		{
+			ccLog::Error("Not enough memory! Process stopped ...");
+			result = CC_FERR_NOT_ENOUGH_MEMORY;
+			break;
+		}
 
 		int nParts = parts.size();
 		if (nParts > maxPartIndex) // fake loop for easy break
@@ -1095,7 +1533,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 				bool ok = true;
 				if (cloudDesc.xCoordIndex >= 0)
 				{
-					P.x = locale.toDouble(parts[cloudDesc.xCoordIndex], &ok);
+					P.x = parts.toDouble(cloudDesc.xCoordIndex, &ok);
 					if (!ok)
 					{
 						break;
@@ -1103,7 +1541,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 				}
 				if (cloudDesc.yCoordIndex >= 0)
 				{
-					P.y = locale.toDouble(parts[cloudDesc.yCoordIndex], &ok);
+					P.y = parts.toDouble(cloudDesc.yCoordIndex, &ok);
 					if (!ok)
 					{
 						break;
@@ -1111,7 +1549,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 				}
 				if (cloudDesc.zCoordIndex >= 0)
 				{
-					P.z = locale.toDouble(parts[cloudDesc.zCoordIndex], &ok);
+					P.z = parts.toDouble(cloudDesc.zCoordIndex, &ok);
 					if (!ok)
 					{
 						break;
@@ -1147,11 +1585,11 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 			if (cloudDesc.hasNorms)
 			{
 				if (cloudDesc.xNormIndex >= 0)
-					N.x = static_cast<PointCoordinateType>(locale.toDouble(parts[cloudDesc.xNormIndex]));
+					N.x = static_cast<PointCoordinateType>(parts.toDouble(cloudDesc.xNormIndex));
 				if (cloudDesc.yNormIndex >= 0)
-					N.y = static_cast<PointCoordinateType>(locale.toDouble(parts[cloudDesc.yNormIndex]));
+					N.y = static_cast<PointCoordinateType>(parts.toDouble(cloudDesc.yNormIndex));
 				if (cloudDesc.zNormIndex >= 0)
-					N.z = static_cast<PointCoordinateType>(locale.toDouble(parts[cloudDesc.zNormIndex]));
+					N.z = static_cast<PointCoordinateType>(parts.toDouble(cloudDesc.zNormIndex));
 				cloudDesc.cloud->addNorm(N);
 			}
 
@@ -1160,7 +1598,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 			{
 				if (cloudDesc.iRgbaIndex >= 0)
 				{
-					const uint32_t rgba = parts[cloudDesc.iRgbaIndex].toInt();
+					const uint32_t rgba = parts.toInt(cloudDesc.iRgbaIndex);
 					col.a               = ((rgba >> 24) & 0x0000ff);
 					col.r               = ((rgba >> 16) & 0x0000ff);
 					col.g               = ((rgba >> 8) & 0x0000ff);
@@ -1168,7 +1606,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 				}
 				else if (cloudDesc.fRgbaIndex >= 0)
 				{
-					const float    rgbaf = locale.toFloat(parts[cloudDesc.fRgbaIndex]);
+					const float    rgbaf = parts.toFloat(cloudDesc.fRgbaIndex);
 					const uint32_t rgba  = *(reinterpret_cast<const uint32_t*>(&rgbaf));
 					col.a                = ((rgba >> 24) & 0x0000ff);
 					col.r                = ((rgba >> 16) & 0x0000ff);
@@ -1180,29 +1618,29 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 					if (cloudDesc.redIndex >= 0)
 					{
 						float multiplier = cloudDesc.hasFloatRGBColors[0] ? static_cast<float>(ccColor::MAX) : 1.0f;
-						col.r            = static_cast<ColorCompType>(locale.toFloat(parts[cloudDesc.redIndex]) * multiplier);
+						col.r            = static_cast<ColorCompType>(parts.toFloat(cloudDesc.redIndex) * multiplier);
 					}
 					if (cloudDesc.greenIndex >= 0)
 					{
 						float multiplier = cloudDesc.hasFloatRGBColors[1] ? static_cast<float>(ccColor::MAX) : 1.0f;
-						col.g            = static_cast<ColorCompType>(locale.toFloat(parts[cloudDesc.greenIndex]) * multiplier);
+						col.g            = static_cast<ColorCompType>(parts.toFloat(cloudDesc.greenIndex) * multiplier);
 					}
 					if (cloudDesc.blueIndex >= 0)
 					{
 						float multiplier = cloudDesc.hasFloatRGBColors[2] ? static_cast<float>(ccColor::MAX) : 1.0f;
-						col.b            = static_cast<ColorCompType>(locale.toFloat(parts[cloudDesc.blueIndex]) * multiplier);
+						col.b            = static_cast<ColorCompType>(parts.toFloat(cloudDesc.blueIndex) * multiplier);
 					}
 					if (cloudDesc.alphaIndex >= 0)
 					{
 						float multiplier = cloudDesc.hasFloatRGBColors[3] ? static_cast<float>(ccColor::MAX) : 1.0f;
-						col.a            = static_cast<ColorCompType>(locale.toFloat(parts[cloudDesc.alphaIndex]) * multiplier);
+						col.a            = static_cast<ColorCompType>(parts.toFloat(cloudDesc.alphaIndex) * multiplier);
 					}
 				}
 				cloudDesc.cloud->addColor(col);
 			}
 			else if (cloudDesc.greyIndex >= 0)
 			{
-				col.r = col.g = col.b = static_cast<ColorCompType>(parts[cloudDesc.greyIndex].toInt());
+				col.r = col.g = col.b = static_cast<ColorCompType>(parts.toInt(cloudDesc.greyIndex));
 				col.a                 = ccColor::MAX;
 				cloudDesc.cloud->addColor(col);
 			}
@@ -1212,7 +1650,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 			{
 				for (size_t j = 0; j < cloudDesc.scalarIndexes.size(); ++j)
 				{
-					ScalarType sfValue = static_cast<ScalarType>(locale.toDouble(parts[cloudDesc.scalarIndexes[j]]));
+					ScalarType sfValue = static_cast<ScalarType>(parts.toDouble(cloudDesc.scalarIndexes[j]));
 					cloudDesc.scalarFields[j]->addElement(sfValue);
 				}
 			}
@@ -1220,10 +1658,10 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 			// Quaternion
 			if (cloudDesc.hasQuaternion)
 			{
-				double quat[4]{locale.toDouble(parts[cloudDesc.qwIndex]),
-				               locale.toDouble(parts[cloudDesc.qxIndex]),
-				               locale.toDouble(parts[cloudDesc.qyIndex]),
-				               locale.toDouble(parts[cloudDesc.qzIndex])};
+				double quat[4]{parts.toDouble(cloudDesc.qwIndex),
+				               parts.toDouble(cloudDesc.qxIndex),
+				               parts.toDouble(cloudDesc.qyIndex),
+				               parts.toDouble(cloudDesc.qzIndex)};
 
 				ccGLMatrix mat = ccGLMatrix::FromQuaternion(quat);
 				mat.setTranslation((P + Pshift).u);
@@ -1244,7 +1682,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 			{
 				cc2DLabel* label = new cc2DLabel();
 				label->addPickedPoint(cloudDesc.cloud, cloudDesc.cloud->size() - 1);
-				label->setName(parts[cloudDesc.labelIndex]);
+				label->setName(parts.text(cloudDesc.labelIndex));
 				label->setDisplayedIn2D(showLabelsIn2D);
 				label->displayPointLegend(!showLabelsIn2D);
 				label->setVisible(true);

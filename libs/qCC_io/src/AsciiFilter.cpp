@@ -39,9 +39,14 @@
 #include <QStringConverter>
 #include <QTextStream>
 
+// fast_float
+#include <fast_float.h>
+
 // System
 #include <algorithm>
 #include <cassert>
+#include <cfloat>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <new>
@@ -171,15 +176,86 @@ namespace
 		return true;
 	}
 
-	//! The parts of a line, the same as with QString::simplified().split()
-	/** The parts of pure ASCII lines are kept as bytes (no QString for the whole line).
-	    The other lines go through QString, as before.
+	//! Converts a number the same way as QLocale::toDouble, but only for the usual formats
+	/** Handles plain decimal numbers (optional '-' sign, digits, decimal point, exponent), possibly
+	    surrounded by spaces. Anything else (thousands separators, '+' sign, inf, nan, out of range
+	    values, etc.) returns false, and must go through QLocale::toDouble. Both conversions are
+	    correctly rounded, so they give the very same values.
+	**/
+	bool ParseUsualNumber(std::string_view text, char decimalPoint, double& value)
+	{
+		// QLocale::toDouble ignores the leading and trailing white spaces
+		const char* begin = text.data();
+		const char* end   = begin + text.size();
+		while (begin != end && *begin == ' ')
+			++begin;
+		while (end != begin && end[-1] == ' ')
+			--end;
+
+		// fast_float rejects the '+' sign, thousands separators, hexadecimal values, etc.
+		const fast_float::parse_options options(fast_float::chars_format::general, decimalPoint);
+		const auto                      result = fast_float::from_chars_advanced(begin, end, value, options);
+		if (result.ec != std::errc() || result.ptr != end || !std::isfinite(value))
+		{
+			// invalid, inf, nan or overflow
+			return false;
+		}
+
+		if (value == 0)
+		{
+			// underflow?
+			for (const char* p = begin; p != end && *p != 'e' && *p != 'E'; ++p)
+			{
+				if (*p >= '1' && *p <= '9')
+				{
+					return false;
+				}
+			}
+		}
+		else if (std::fabs(value) < DBL_MIN)
+		{
+			// subnormal values are left to QLocale
+			return false;
+		}
+
+		return true;
+	}
+
+	//! Converts an integer the same way as QString::toInt, but only for plain integers
+	bool ParsePlainInteger(std::string_view text, int& value)
+	{
+		const char* p   = text.data();
+		const char* end = p + text.size();
+		bool        neg = (p != end && *p == '-');
+		if (neg)
+			++p;
+		if (p == end || end - p > 9) // up to 9 digits: no overflow
+		{
+			return false;
+		}
+		int result = 0;
+		for (; p != end; ++p)
+		{
+			if (*p < '0' || *p > '9')
+			{
+				return false;
+			}
+			result = result * 10 + (*p - '0');
+		}
+		value = neg ? -result : result;
+		return true;
+	}
+
+	//! The parts of a line, converted the same way as with QString and QLocale
+	/** The parts of pure ASCII lines are kept as bytes and the usual numbers are converted
+	    much faster. The other parts and lines go through QString and QLocale, as before.
 	**/
 	class LineParts
 	{
 	  public:
-		explicit LineParts(const QLocale& locale)
+		LineParts(const QLocale& locale, bool commaAsDecimal)
 		    : m_locale(locale)
+		    , m_decimalPoint(commaAsDecimal ? ',' : '.')
 		{
 		}
 
@@ -261,23 +337,44 @@ namespace
 			return QString::fromLatin1(m_asciiParts[i].data(), static_cast<qsizetype>(m_asciiParts[i].size()));
 		}
 
+		//! Same as QLocale::toDouble
 		double toDouble(int i, bool* ok = nullptr) const
 		{
+			double value = 0.0;
+			if (!m_useQString && ParseUsualNumber(m_asciiParts[i], m_decimalPoint, value))
+			{
+				if (ok)
+					*ok = true;
+				return value;
+			}
 			return m_locale.toDouble(text(i), ok);
 		}
 
+		//! Same as QLocale::toFloat
 		float toFloat(int i) const
 		{
+			double value = 0.0;
+			if (!m_useQString && ParseUsualNumber(m_asciiParts[i], m_decimalPoint, value) && std::fabs(value) <= FLT_MAX)
+			{
+				return static_cast<float>(value);
+			}
 			return m_locale.toFloat(text(i));
 		}
 
+		//! Same as QString::toInt
 		int toInt(int i) const
 		{
+			int value = 0;
+			if (!m_useQString && ParsePlainInteger(m_asciiParts[i], value))
+			{
+				return value;
+			}
 			return text(i).toInt();
 		}
 
 	  private:
 		const QLocale&                m_locale;
+		const char                    m_decimalPoint;
 		bool                          m_useQString = false;
 		std::vector<char>             m_buffer;
 		std::vector<std::string_view> m_asciiParts;
@@ -1315,7 +1412,7 @@ CC_FILE_ERROR AsciiFilter::loadCloudFromFormatedAsciiStream(QTextStream&        
 	CC_FILE_ERROR result = CC_FERR_NO_ERROR;
 
 	QLocale   locale(commaAsDecimal ? QLocale::French : QLocale::English);
-	LineParts parts(locale);
+	LineParts parts(locale, commaAsDecimal);
 
 	// main process
 	unsigned nextLimit = /*cloudChunkPos+*/ cloudChunkSize;

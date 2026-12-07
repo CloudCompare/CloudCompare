@@ -24,7 +24,12 @@ if( MSVC )
 	#to get rid of the (system) console
 	add_executable( ${PROJECT_NAME} WIN32 ${header_list} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${rc_list}  ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/windows/qt5.natvis )
 elseif( CC_MACOS_BUNDLE )
-	add_executable( ${PROJECT_NAME} MACOSX_BUNDLE ${header_list} ${generated_ui_list} ${source_list}  ${generated_qrc_list} ${rc_list} )
+	# App icon: MACOSX_BUNDLE_ICON_FILE (set in Mac/) only names it in Info.plist, the file itself
+	# must be a source of the target to be copied into the bundle
+	set( mac_icon Mac/cc_viewer_icon.icns )
+	set_source_files_properties( ${mac_icon} PROPERTIES MACOSX_PACKAGE_LOCATION Resources )
+
+	add_executable( ${PROJECT_NAME} MACOSX_BUNDLE ${mac_icon} ${header_list} ${generated_ui_list} ${source_list}  ${generated_qrc_list} ${rc_list} )
 else()
 	add_executable( ${PROJECT_NAME} ${header_list} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${rc_list} )
 endif()

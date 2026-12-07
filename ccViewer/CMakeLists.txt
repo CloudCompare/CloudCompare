@@ -51,22 +51,6 @@ if( CCCORELIB_USE_QT_CONCURRENT )
 	)
 endif()
 
-if( WIN32 )
-	DeployQt(
-		TARGET
-			${PROJECT_NAME}
-		DEPLOY_PATH
-			${CCVIEWER_DEST_FOLDER}
-	)
-else()
-	DeployQt(
-		TARGET
-			${PROJECT_NAME}
-		DEPLOY_PATH
-			${PROJECT_NAME}
-	)
-endif()
-
 target_link_libraries( ${PROJECT_NAME}
 	PRIVATE
     	CCAppCommon
@@ -118,6 +102,14 @@ if( WIN32 ) # For Linux it's already installed in by qCC
 	install_ext( FILES ${CMAKE_CURRENT_SOURCE_DIR}/../qCC/shaders/ColorRamp/color_ramp.frag ${CCVIEWER_DEST_FOLDER} /shaders/ColorRamp )
 endif()
 
+# Also in the build-tree app bundle, so that it runs without being installed
+if( CC_MACOS_BUNDLE )
+	add_custom_command( TARGET ${PROJECT_NAME} POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/../qCC/shaders/ColorRamp "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Shaders/ColorRamp"
+		VERBATIM
+	)
+endif()
+
 # Install plugins & shaders in the correct folder for each platform
 if( CC_MACOS_BUNDLE )	
 	InstallPlugins(
@@ -139,6 +131,23 @@ else()
 		SHADER_DEST_PATH "${CCVIEWER_DEST_FOLDER}"
 		SHADER_DEST_FOLDER "shaders"
 )
+endif()
+
+# After the steps above that complete the app bundle: on macOS, it copies the bundle to install it
+if( WIN32 )
+	DeployQt(
+		TARGET
+			${PROJECT_NAME}
+		DEPLOY_PATH
+			${CCVIEWER_DEST_FOLDER}
+	)
+else()
+	DeployQt(
+		TARGET
+			${PROJECT_NAME}
+		DEPLOY_PATH
+			${PROJECT_NAME}
+	)
 endif()
 
 # Add a 'fake' custom target to force the recompilation of ccApplication.ccp in order to

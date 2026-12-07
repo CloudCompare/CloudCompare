@@ -64,6 +64,8 @@ endforeach()
 
 if( CC_MACOS_BUNDLE )
 	install( FILES ${TRANSLATION_QM} DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/translations )
+	# Also put in the build-tree app bundle by the parent directory, where the app is defined
+	set( TRANSLATION_QM ${TRANSLATION_QM} PARENT_SCOPE )
 elseif( UNIX )
 	install( FILES ${TRANSLATION_QM} DESTINATION share/cloudcompare/translations )
 else( WIN32 )

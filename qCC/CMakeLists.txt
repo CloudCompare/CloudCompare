@@ -164,6 +164,18 @@ if( CC_MACOS_BUNDLE )
 	install( FILES ${CMAKE_CURRENT_SOURCE_DIR}/shaders/DrawNormals/DrawNormals.vs DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders/DrawNormals )
 	install( FILES ${CMAKE_CURRENT_SOURCE_DIR}/shaders/DrawNormals/DrawNormals.gs DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders/DrawNormals )
 	install( FILES ${CMAKE_CURRENT_SOURCE_DIR}/shaders/DrawNormals/DrawNormals.fs DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders/DrawNormals )
+
+	# Also in the build-tree app bundle, with the translations, so that it runs without being
+	# installed. Before DeployQt's POST_BUILD step, which copies the app to install it
+	set( bundle_dir "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>" )
+	add_custom_command( TARGET ${PROJECT_NAME} POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E copy_directory ${CC_FBO_LIB_SOURCE_DIR}/shaders "${bundle_dir}/Shaders"
+		COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/shaders "${bundle_dir}/Shaders"
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${bundle_dir}/translations"
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TRANSLATION_QM} "${bundle_dir}/translations"
+		VERBATIM
+	)
+	add_dependencies( ${PROJECT_NAME} translations )
 elseif( UNIX )
 	install( FILES ${CC_FBO_LIB_SOURCE_DIR}/shaders/Bilateral/bilateral.frag DESTINATION share/cloudcompare/shaders/Bilateral )
 	install( FILES ${CC_FBO_LIB_SOURCE_DIR}/shaders/Bilateral/bilateral.vert DESTINATION share/cloudcompare/shaders/Bilateral )

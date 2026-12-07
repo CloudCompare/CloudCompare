@@ -137,6 +137,10 @@ function( InstallPlugins )
 		add_dependencies(${PROJECT_NAME} ${CC_PLUGIN_TARGET_LIST})
 	endif()
 
+	# On macOS, also put them in the build-tree app bundle, so that it runs without being installed
+	set( bundle_dir "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>" )
+	set( bundle_commands "" )
+
 	# Install the requested plugins in the DEST_FOLDER
 	foreach( plugin_target ${CC_PLUGIN_TARGET_LIST} )
 		get_target_property( plugin_type ${plugin_target} PLUGIN_TYPE )
@@ -148,6 +152,9 @@ function( InstallPlugins )
 				TARGET ${plugin_target}
 				DEST_PATH ${INSTALL_PLUGINS_DEST_PATH}
 				DEST_FOLDER ${INSTALL_PLUGINS_DEST_FOLDER}
+			)
+			list( APPEND bundle_commands
+				COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:${plugin_target}> "${bundle_dir}/PlugIns/ccPlugins"
 			)
 
 			if( "${plugin_type}" STREQUAL "gl" OR "${plugin_type}" STREQUAL "standard")
@@ -165,10 +172,23 @@ function( InstallPlugins )
 						DEST_PATH ${INSTALL_PLUGINS_SHADER_DEST_PATH}
 						DEST_FOLDER ${INSTALL_PLUGINS_SHADER_DEST_FOLDER}/${SHADER_FOLDER_NAME}
 					)
+					list( APPEND bundle_commands
+						COMMAND ${CMAKE_COMMAND} -E make_directory "${bundle_dir}/Shaders/${SHADER_FOLDER_NAME}"
+						COMMAND ${CMAKE_COMMAND} -E copy_if_different ${shader_files} "${bundle_dir}/Shaders/${SHADER_FOLDER_NAME}"
+					)
 				endif()
 			endif()
 		endif()
 	endforeach()
+
+	# Before DeployQt's POST_BUILD step, which copies the app to install it
+	if( CC_MACOS_BUNDLE AND bundle_commands )
+		add_custom_command( TARGET ${PROJECT_NAME} POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E make_directory "${bundle_dir}/PlugIns/ccPlugins"
+			${bundle_commands}
+			VERBATIM
+		)
+	endif()
 endfunction()
 
 # _InstallSharedTarget should only be called by one of the functions above.

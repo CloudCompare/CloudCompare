@@ -7,6 +7,14 @@ find_package( Qt6
 get_target_property( qmake_location Qt6::qmake IMPORTED_LOCATION )
 get_filename_component( qt6_bin_dir ${qmake_location} DIRECTORY )
 
+# Conda (+pixi) Qt 6.9 to 6.10
+# on Windows keeps windeployqt in Library/lib/qt6/bin with no
+# qt6.conf next to it. When ON, windeployqt is pointed at the qtpaths6.exe from
+# Library/bin, which is installed next to the qt6.conf.
+# this is fixed upstream in 6.12 https://github.com/conda-forge/qt-main-feedstock/pull/417
+# and 6.11.2 https://github.com/conda-forge/qt-main-feedstock/pull/418
+option( OPTION_DEPLOY_QT_CONDA "Use the conda qtpaths6.exe with windeployqt (conda/pixi Qt on Windows)" OFF )
+
 if ( NOT OPTION_DEPLOY_QT )
 	# the applications are installed without their dependencies (see DeployQt)
 	if ( APPLE )
@@ -21,6 +29,15 @@ if ( NOT OPTION_DEPLOY_QT )
 		if( NOT EXISTS "${win_deploy_qt}" )
 			message( FATAL_ERROR "windeployqt not found in ${qt6_bin_dir}" )
 		endif()
+	endif()
+endif()
+
+if( WIN32 AND OPTION_DEPLOY_QT_CONDA )
+	# The qtpaths6.exe from Library/bin find the Qt paths correctly (the
+	# qt6.conf is next to it).
+	set( conda_qtpaths "$ENV{CONDA_PREFIX}/Library/bin/qtpaths6.exe" )
+	if( EXISTS "${conda_qtpaths}" )
+		set( win_deploy_qt_extra_args --qtpaths "${conda_qtpaths}" )
 	endif()
 endif()
 
@@ -111,6 +128,7 @@ function( DeployQt )
 			COMMAND "${win_deploy_qt}"
 				${temp_app_path}
 				${deploy_qt_options}
+				${win_deploy_qt_extra_args}
 			VERBATIM
 		)
 

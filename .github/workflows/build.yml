@@ -2,8 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [master]
-    paths-ignore: ["doc/**", "**/*.md"] #
+    paths-ignore: ["doc/**", "**/*.md"]
   pull_request:
     paths-ignore: ["doc/**", "**/*.md"]
 

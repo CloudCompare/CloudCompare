@@ -56,6 +56,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: manual
+          queries: security-and-quality
 
       - name: Configure
         # Same pixi configure task as the Linux build from build.yml:

@@ -448,6 +448,8 @@ Improvements:
 		- dxflib upgraded from version 3.17.0 to 3.26.4
 
 Bug fixes:
+	- qFacets: the facets info CSV export now writes the GlobalCenterX/Y/Z values with 3 decimals instead of 6 significant digits,
+		and the -COORDS_IN_CSV polygon coordinates in global coordinates (they were in local, shifted coordinates)
 	- ASCII files saved with legacy Mac line endings (a lone CR) were read as a single line, silently loading only one point
 	- the weights derived from normals comparison during ICP registration of 2 clouds could be wrong (the wrong normals were compared)
 		- this could still happen when the reference cloud had more points than the random sampling limit

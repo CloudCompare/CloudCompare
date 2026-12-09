@@ -54,6 +54,14 @@ jobs:
           cache: true
           cache-write: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
 
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.config.os }}-${{ github.sha }}
+          restore-keys: |
+            ccache-${{ matrix.config.os }}-
+
       - name: Configure
         # configure <build_type> <with_plugins> <with_tests> <with_3DMouse> <with_python> <with_riegl>
         run: pixi run --frozen configure Release ON ${{ matrix.config.compile_tests }} ON OFF ${{ matrix.config.compile_riegl }}
@@ -63,7 +71,16 @@ jobs:
         run: pixi run --frozen format
 
       - name: Build
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_MAXSIZE: 500M
+          CCACHE_COMPILERCHECK: content # mtime could be inconsistent in case of pixi cache miss
         run: pixi run --frozen build
+
+      - name: ccache stats
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+        run: pixi run --frozen -e build ccache -s
 
       - name: Test
         if: matrix.config.compile_tests == 'ON'

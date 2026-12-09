@@ -24,6 +24,8 @@ cxx-compiler = ">=1.10.0,<1.11"
 # 19-20 introduce breaking changes.
 clang-format = ">=18,<19"
 ninja = "1.13.*"
+# Compiler cache;
+ccache = ">=4.6,<5"
 # CCPythonRuntime plugin dependency
 pybind11 = ">=3.0.0,<3.1.0"
 

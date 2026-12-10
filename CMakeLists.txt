@@ -1,11 +1,5 @@
 cmake_minimum_required( VERSION 3.10 )
 
-# Oldest macOS the Mac builds run on (the conda-forge libraries they bundle are built for macOS 11).
-# It must be set before project(), otherwise the build machine's version is used.
-if( APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET )
-	set( CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version" FORCE )
-endif()
-
 project( CloudCompareProjects )
 
 # One shouldn't generate the BUILD project directly in the SOURCES folder!
@@ -56,10 +50,10 @@ else()
 endif()
 
 if( WIN32 )
-    set( INSTALL_DESTINATIONS ${CLOUDCOMPARE_DEST_FOLDER} )
+	set( INSTALL_DESTINATIONS ${CLOUDCOMPARE_DEST_FOLDER} )
 
-    if( ${OPTION_BUILD_CCVIEWER} )
-        list( APPEND INSTALL_DESTINATIONS ${CCVIEWER_DEST_FOLDER} )
+	if( ${OPTION_BUILD_CCVIEWER} )
+		list( APPEND INSTALL_DESTINATIONS ${CCVIEWER_DEST_FOLDER} )
 	endif()
 elseif( UNIX AND NOT CC_MACOS_BUNDLE )
 	# RPATH Linux/Unix (and macOS without macdeployqt, e.g. for package managers):
@@ -118,7 +112,7 @@ function(list_sources_recursive output_var search_dir)
 	file( GLOB_RECURSE files "${search_dir}/*.cpp" "${search_dir}/*.h")
 
 	foreach (exclude_dir ${ARG_EXCLUDE_DIRS})
-			list(FILTER files EXCLUDE REGEX ".*/${search_dir}/${exclude_dir}/.*")
+		list(FILTER files EXCLUDE REGEX ".*/${search_dir}/${exclude_dir}/.*")
 	endforeach ()
 
 	set(${output_var} ${files}  PARENT_SCOPE)

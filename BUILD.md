@@ -275,12 +275,14 @@ With versions of CMake prior to 3.13, the compiled application might not work fo
 
 ## macOS
 
-If you are compiling and running locally, add `-DCC_MAC_DEV_PATHS` to the `CMAKE_CXX_FLAGS` in the `CMAKE` group. This
-will look for the plugins in your build directory rather than the application bundle. If you need the shaders as well,
-you will have to create a `shaders` folder in the build directory and copy the shaders you need into it.
+If you are compiling and running locally, You have to run the `install` target to embed all CloudCompare bin/assets into a `.app`. Note that in this case the bundle is not 100% relocatable and need to embed additional dylibs and do rpath rewriting.
+
+In simple development scenario, you could use `CC_PLUGIN_PATH`, `CC_SHADER_PATH`, and `CC_TRANSLATION_PATH` to launch CloudCompare from cmake build tree. Alternatively, You could also add `-DCC_MAC_DEV_PATHS` to the `CMAKE_CXX_FLAGS` in the `CMAKE` group. This will look for the plugins in your build directory rather than the application bundle. If you need the shaders as well, you will have to create a `shaders` folder in the build directory and copy the shaders you need into it.
+
+If you do not want to use a macOS bundle deployement but a Unix like FHS, pass `-DOPTION_DEPLOY_QT=OFF` to your cmake config.
 
 For convenience, we provide a 100% self contained build system based on `pixi`. Simply install `pixi` from the [official website](https://pixi.sh) and in the root directory of CC code repository simply launch `pixi run configure && pixi run build` and then `pixi run CloudCompare`.
-You can also create a portable (relocatable) `.app` by using `pixi run bundle`. You could find the bundle in `.build/install/CloudCompare` directory.
+You can also create a portable (relocatable) `.app` by using `pixi install && pixi run bundle`. You can then find the bundle in `.build/install/CloudCompare` directory.
 
 ## Working with Visual Studio on Windows
 

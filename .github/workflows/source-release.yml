@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           path: CloudCompare
           submodules: true
@@ -26,7 +26,7 @@ jobs:
         run: sha256sum CloudCompare-${{ github.ref_name }}.tar.gz > CloudCompare-${{ github.ref_name }}.tar.gz.sha256sum
 
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             CloudCompare-${{ github.ref_name }}.tar.gz

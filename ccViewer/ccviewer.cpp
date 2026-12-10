@@ -208,7 +208,7 @@ void ccViewer::loadPlugins()
 			continue;
 		}
 
-		// is this a GL plugin?
+		// Is this a GL plugin?
 		if (plugin->getType() == CC_GL_FILTER_PLUGIN)
 		{
 			ccGLPluginInterface* glPlugin = static_cast<ccGLPluginInterface*>(plugin);

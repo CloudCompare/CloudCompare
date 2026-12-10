@@ -3,16 +3,24 @@ name: "CodeQL"
 on:
   push:
     branches: ["master"]
+    paths-ignore: ["doc/**", "**/*.md"]
   pull_request:
-    # The branches below must be a subset of the branches above
     branches: ["master"]
+    paths-ignore: ["doc/**", "**/*.md"]
   schedule:
     - cron: "1 16 * * 1"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # Do not cancel the weekly scheduled scan if push landed on master
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
 jobs:
   analyze:
-    name: Analyze
+    name: CodeQL Analyze (Linux)
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    if: github.event_name == 'schedule' || !contains(github.event.head_commit.message, '[skip ci]')
 
     permissions:
       actions: read
@@ -23,99 +31,43 @@ jobs:
       fail-fast: false
       matrix:
         language: ["cpp"]
-        # CodeQL supports [ 'cpp', 'csharp', 'go', 'java', 'javascript', 'python', 'ruby' ]
-        # Use only 'java' to analyze code written in Java, Kotlin or both
-        # Use only 'javascript' to analyze code written in JavaScript, TypeScript or both
-        # Learn more about CodeQL language support at https://aka.ms/codeql-docs/language-support
-
-    env:
-      COMPILER: GCC
-      CC: gcc
-      CXX: g++
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
-      - name: Install Dependencies
-        run: >
-          sudo apt-get update -qq
+      - name: Install pixi
+        uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.86.0
+          environments: build
+          frozen: true
+          cache: true
+          cache-write: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
 
-          sudo apt-get install -qy cmake ninja-build
-          qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools
-          libtbb-dev
-          libavcodec-dev libavformat-dev
-          libdraco-dev
-          libeigen3-dev
-          libcgal-dev libgdal-dev
-          liblaszip-dev
-          libxerces-c-dev
-          zlib1g-dev qt6-5compat-dev
-          libopencv-dev
-          libboost-dev libboost-iostreams-dev libboost-system-dev libpcap-dev libflann-dev
-          libglu1-mesa-dev
-          udev libudev-dev libhidapi-dev libusb-1.0-0-dev
-          xvfb
-
-      - name: Configure cmake
-        run: |
-          mkdir build
-
-          cmake \
-            -B build \
-            -S . \
-            -G Ninja \
-            -DOPTION_SUPPORT_3DMOUSE_WITH_HIDAPI=ON \
-            -DEIGEN_ROOT_DIR=/usr/include/eigen3 \
-            -DCCCORELIB_USE_TBB=ON \
-            -DPLUGIN_EXAMPLE_GL=ON \
-            -DPLUGIN_EXAMPLE_IO=ON \
-            -DPLUGIN_EXAMPLE_STANDARD=ON \
-            -DPLUGIN_GL_QEDL=ON \
-            -DPLUGIN_GL_QSSAO=ON \
-            -DPLUGIN_IO_QADDITIONAL=ON \
-            -DPLUGIN_IO_QCORE=ON \
-            -DPLUGIN_IO_QE57=ON \
-            -DPLUGIN_IO_QPHOTOSCAN=ON \
-            -DPLUGIN_IO_QLAS=ON \
-            -DPLUGIN_IO_QRDB=ON \
-            -DPLUGIN_IO_QRDB_FETCH_DEPENDENCY=ON \
-            -DPLUGIN_IO_QRDB_INSTALL_DEPENDENCY=ON \
-            -DPLUGIN_STANDARD_3DFIN=ON \
-            -DPLUGIN_STANDARD_QANIMATION=ON \
-            -DQANIMATION_WITH_FFMPEG_SUPPORT=OFF \
-            -DPLUGIN_STANDARD_QBROOM=ON \
-            -DPLUGIN_STANDARD_QCANUPO=ON \
-            -DPLUGIN_STANDARD_QCOMPASS=ON \
-            -DPLUGIN_STANDARD_QCSF=ON \
-            -DPLUGIN_STANDARD_QFACETS=ON \
-            -DPLUGIN_STANDARD_QHOUGH_NORMALS=ON \
-            -DPLUGIN_STANDARD_QHPR=ON \
-            -DPLUGIN_STANDARD_QM3C2=ON \
-            -DPLUGIN_STANDARD_QPCV=ON \
-            -DPLUGIN_STANDARD_QPOISSON_RECON=ON \
-            -DPLUGIN_STANDARD_QSRA=ON \
-            -DPLUGIN_STANDARD_QRANSAC_SD=ON \
-            -DPLUGIN_STANDARD_QCLOUDLAYERS=ON \
-      # -DPLUGIN_STANDARD_QPCL=ON remove PCL for now, the one in Ubuntu does not meets our qt6 requirements
-      # Initializes the CodeQL tools for scanning.
+      # Initializes the CodeQL tools for scanning:
+      # With build-mode: manual, init exports the tracer environment (LD_PRELOAD on Linux) to all
+      # following steps, so the compilers coming from the pixi environment are
+      # traced no matter how pixi adjusts PATH with conda variables.
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
-          # If you wish to specify custom queries, you can do so here or in a config file.
-          # By default, queries listed here will override any specified in a config file.
-          # Prefix the list here with "+" to use these queries and those in the config file.
+          build-mode: manual
+          queries: security-and-quality
 
-          # For more details on CodeQL's query packs, refer to: https://docs.github.com/en/code-security/code-scanning/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#using-queries-in-ql-packs
-          # queries: security-extended,security-and-quality
+      - name: Configure
+        # Same pixi configure task as the Linux build from build.yml:
+        # configure <build_type> <with_plugins> <with_tests> <with_3DMouse> <with_python> <with_riegl>
+        # tests OFF: CodeQL only needs CC to compile, no tests.
+        run: pixi run --frozen configure Release ON OFF ON OFF OFF
 
       - name: Build
-        run: cmake --build build --parallel
+        run: pixi run --frozen build
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
-          category: "/language:${{matrix.language}}"
+          category: "/language:${{ matrix.language }}"

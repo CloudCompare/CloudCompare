@@ -74,6 +74,7 @@ cmd = [
 	# We want build in the .build directory
 	"-B.build",
 	"-DBUILD_TESTING={{ with_tests }}",
+	"-DCMAKE_OSX_DEPLOYMENT_TARGET=13.0", # Align with current pixi.lock env.
 	"-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
 	"-DCMAKE_BUILD_TYPE={{ build_type }}",
 	"-DOPTION_DEPLOY_QT_CONDA={% if 'win' in pixi.platform  %}ON{% else %}OFF{% endif %}", # Ad-hoc flag for Windows + conda + qt > 6.9; qt<6.11.1

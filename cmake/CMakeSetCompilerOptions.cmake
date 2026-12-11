@@ -1,4 +1,4 @@
-# Require C++14
+# Require C++17
 set( CMAKE_CXX_STANDARD 17 )
 set( CMAKE_CXX_STANDARD_REQUIRED ON )
 set( CMAKE_CXX_EXTENSIONS NO )
@@ -7,7 +7,7 @@ set( CMAKE_CXX_EXTENSIONS NO )
 add_compile_definitions(QT_WARN_DEPRECATED_UP_TO=0x060800)
 add_compile_definitions(QT_DISABLE_DEPRECATED_UP_TO=0x060400)
 
-# ccache should be available starting ccache 4.6
+# ccache should be available starting ccache 4.6 on MSVC
 # https://github.com/ccache/ccache/wiki/MS-Visual-Studio
 find_program( CCACHE_PROGRAM ccache )
 

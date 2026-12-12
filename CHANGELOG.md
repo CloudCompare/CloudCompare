@@ -1,7 +1,7 @@
 CloudCompare Version History
 ============================
 
-v2.14.beta (???) - (??/??/202?)
+v2.14.0 (Zaporijia) - (12/13/2026)
 ----------------------
 New features:
 	- New I/O filter: dotBIM (.bim)
@@ -21,9 +21,9 @@ New features:
 		- specific polyline that is currently the result of the 'Tools > Fit > Circle' method
 		- the user can control the radius and the display resolution
 	- New method: 'Edit > Circle > Promote to Cylinder'
-		-can be used on a Circle entity to derive a cylinder from it (CC will simply ask for the cylinder height)
+		- can be used on a Circle entity to derive a cylinder from it (CC will simply ask for the cylinder height)
 	- New method: 'Edit > Circle > Promote to Disc'
-		-can be used on a Circle entity to derive a disc from it
+		- can be used on a Circle entity to derive a disc from it
 
 	- New entity: Disc
 		- the user can control the radius and the display resolution
@@ -103,7 +103,7 @@ New features:
 				dimension should not be initialized from a SF (in which case it will be
 				left at its previous value, or 0 if no normal was previously set)
 		- New command -FACETS -EXTRACT_FACETS -ALGO {ALGO_KD_TREE|ALGO_FAST_MARCHING} -KD_TREE_FUSION_MAX_ANGLE_DEG {kd_tree_fusion_max_angle_deg} -KD_TREE_FUSION_MAX_RELATIVE_DISTANCE {kd_tree_fusion_max_relative_distance} -OCTREE_LEVEL {octree_level} -USE_RETRO_PROJECTION_ERROR -ERROR_MEASURE {RMS|MAX_DIST_68_PERCENT|MAX_DIST_95_PERCENT|MAX_DIST_99_PERCENT|MAX_DIST} -ERROR_MAX_PER_FACET {error_max_per_facet} -MIN_POINTS_PER_FACET {min_points_per_facet} -MAX_EDGE_LENGTH {max_edge_length} -CLASSIFY_FACETS_BY_ANGLE -CLASSIF_ANGLE_STEP {classif_angle_step} -CLASSIF_MAX_DIST {classif_max_dist} -EXPORT_FACETS -SHAPE_FILENAME {shape_filename} -USE_NATIVE_ORIENTATION -USE_GLOBAL_ORIENTATION -USE_CUSTOM_ORIENTATION {nX nY nZ} -EXPORT_FACETS_INFO -CSV_FILENAME {csv_filename}
-			- Runs the qFacets plugin from command line.  Note the stereogram option has not been implemented on command line.			
+			- Runs the qFacets plugin from command line. Note the stereogram option has not been implemented on command line.
 			- -EXTRACT_FACETS extracts the facets.  Need this parameter for others to work
 				- -ALGO {ALGO_KD_TREE|ALGO_FAST_MARCHING} specifies which algorithm to use. default=ALGO_KD_TREE
 					- {ALGO_KD_TREE} uses kd tree
@@ -121,7 +121,7 @@ New features:
 				- -CLASSIF_MAX_DIST {classif_max_dist} default=1.0
 			- -EXPORT_FACETS saves facet info including geometry to a shape file file.  default=false
 				- -SHAPE_FILENAME {shape_filename} default='[name of cloud]_facets.shp'
-				- -USE_NATIVE_ORIENTATION default=true 
+				- -USE_NATIVE_ORIENTATION default=true
 				- -USE_GLOBAL_ORIENTATION default=false
 				- -USE_CUSTOM_ORIENTATION {nX nY nZ} default=false, default nx nY nZ = 0.0 0.0 1.0
 			- -EXPORT_FACETS_INFO saves facet info to a csv file (no geometry saved). default=false
@@ -175,9 +175,12 @@ New plugins
 	- 3D Forest Inventory
 		- previously available as a Python plugin, now a standalone C++ one
 		
-	- FWF: las full waveforms advanced processing
+	- FWF: LAS full waveforms advanced processing
 		- github repository: https://github.com/dgirardeau/qFWF.git
 		- Documentation: https://lidar.univ-rennes.fr/en/fwf
+
+	- SemSeg: ONNX semantic segmentation plugin
+		- https://github.com/DanielRoncelli/qSemSeg
 
 Improvements:
 
@@ -221,7 +224,7 @@ Improvements:
 	- Scalar fields now natively handle large values
 		- for instance: no need to define a GPS time shift anymore when loading LAS files
 
-	- Scalar fields name can now be longer than 256 characters
+	- Scalar field names can now be longer than 256 characters
 
 	- Point pair-based alignment tool:
 		- CC will now use the Umeyama algorithm instead of Horn's method (supposed to be more robust to mirroring)
@@ -246,7 +249,7 @@ Improvements:
 		- the CROP2D command has new options
 			- Option -GLOBAL_SHIFT (must be placed just after the orthogonal dimension setting)
 				- this allows to apply a Global Shift to the polyline vertices. Similar syntax to the -GLOBAL_SHIFT option of the -O command.
-			- The orthogonal dimension can now be Xflip, Yflip or Zflip to reverse the order in whcih CC expects the coordinates
+			- The orthogonal dimension can now be Xflip, Yflip or Zflip to reverse the order in which CC expects the coordinates
 		- the -SF_INTERP option now has more sub-options
 			- '-SF_INTERP {SF index} -INTERP_NN k' to use nearest neighbors interpolation (k = number of neighbors)
 			- '-SF_INTERP {SF index} -INTERP_RADIUS r' to use interpolation inside a sphere (r = sphere radius)
@@ -462,7 +465,7 @@ Bug fixes:
 	- the display could be broken, and CC could crash, when segmenting a polyline based on a cloud with more points than the number
 		of polyline vertices
 	- merging polyline vertices could make CC crash (a new point cloud will be created now)
-	- the Ransac Shape Detection plugin dialog was not properly initialzing the min and max radii of the detected shapes,
+	- the Ransac Shape Detection plugin dialog was not properly initializing the min and max radii of the detected shapes,
 		preventing from detecting some or all instances of these shapes if not explicitly defined by the user
 	- CC will now consider infinite SF values as 'invalid' (just as NaN values currently) so as to avoid various types of issues
 	- the STEP file loader was behaving strangely when loading files a second time (or more). For instance, the scale was divided by

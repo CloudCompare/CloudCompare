@@ -1828,7 +1828,7 @@ bool CommandExtractCCs::process(ccCommandLineInterface& cmd)
 	// min number of points
 	if (cmd.arguments().empty())
 	{
-		return cmd.error(QObject::tr(R"(Missing parameter: minimum number of points per component after "-%1 [octree level]")").arg(COMMAND_EXTRACT_CC));
+		return cmd.error(QObject::tr(R"(Missing parameter: minimum number of points per component after "-%1" [octree level]")").arg(COMMAND_EXTRACT_CC));
 	}
 	unsigned minPointCount = cmd.arguments().takeFirst().toUInt(&ok);
 	if (!ok)

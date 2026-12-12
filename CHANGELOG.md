@@ -111,21 +111,21 @@ New features:
 						- -KD_TREE_FUSION_MAX_RELATIVE_DISTANCE {kd_tree_fusion_max_relative_distance} default=1.0
 					- {ALGO_FAST_MARCHING} uses fast marching
 						- -OCTREE_LEVEL {octree_level} default=8
-						- -USE_RETRO_PROJECTION_ERROR default=false			                     
-			    - -ERROR_MEASURE {RMS|MAX_DIST_68_PERCENT|MAX_DIST_95_PERCENT|MAX_DIST_99_PERCENT|MAX_DIST} default=MAX_DIST_99_PERCENT
-			    - -ERROR_MAX_PER_FACET {error_max_per_facet} default=0.2
-			    - -MIN_POINTS_PER_FACET {min_points_per_facet} default=10
-			    - -MAX_EDGE_LENGTH {max_edge_length} default=1.0
+						- -USE_RETRO_PROJECTION_ERROR default=false
+				- -ERROR_MEASURE {RMS|MAX_DIST_68_PERCENT|MAX_DIST_95_PERCENT|MAX_DIST_99_PERCENT|MAX_DIST} default=MAX_DIST_99_PERCENT
+				- -ERROR_MAX_PER_FACET {error_max_per_facet} default=0.2
+				- -MIN_POINTS_PER_FACET {min_points_per_facet} default=10
+				- -MAX_EDGE_LENGTH {max_edge_length} default=1.0
 			- -CLASSIFY_FACETS_BY_ANGLE groups the facets into angular groups. default=false
 				- -CLASSIF_ANGLE_STEP {classif_angle_step} default=30
-                - -CLASSIF_MAX_DIST {classif_max_dist} default=1.0
+				- -CLASSIF_MAX_DIST {classif_max_dist} default=1.0
 			- -EXPORT_FACETS saves facet info including geometry to a shape file file.  default=false
-                - -SHAPE_FILENAME {shape_filename} default='[name of cloud]_facets.shp'
+				- -SHAPE_FILENAME {shape_filename} default='[name of cloud]_facets.shp'
 				- -USE_NATIVE_ORIENTATION default=true 
 				- -USE_GLOBAL_ORIENTATION default=false
-                - -USE_CUSTOM_ORIENTATION {nX nY nZ} default=false, default nx nY nZ = 0.0 0.0 1.0
+				- -USE_CUSTOM_ORIENTATION {nX nY nZ} default=false, default nx nY nZ = 0.0 0.0 1.0
 			- -EXPORT_FACETS_INFO saves facet info to a csv file (no geometry saved). default=false
-              - -CSV_FILENAME {csv_filename} default = '[name of cloud]_facets.csv'
+			- -CSV_FILENAME {csv_filename} default = '[name of cloud]_facets.csv'
 			  - -COORDS_IN_CSV will add facet polyline coordinates to the csv file in wkt format "POLYGONZ(x1 y1 z1,x2 y2 z2,...,x1 y1 z1)". default=false
 					If present then -USE_NATIVE_ORIENTATION etc will apply.
 

@@ -1281,7 +1281,7 @@ bool qFacets::ExecuteExportFacetsInfo(const qFacets::FacetSet& facets,
 
 		outStream << data.facetIndex << ";";
 		outStream << data.center.x << ";" << data.center.y << ";" << data.center.z << ";";
-		outStream << QString::number(data.globalCenter.x, 'f', 3) << ";" << QString::number(data.globalCenter.y, 'f', 3) << ";" << QString::number(data.globalCenter.z, 'f', 3) << ";";
+		outStream << QString::number(data.globalCenter.x, 'f', 6) << ";" << QString::number(data.globalCenter.y, 'f', 6) << ";" << QString::number(data.globalCenter.z, 'f', 6) << ";";
 		outStream << data.normal.x << ";" << data.normal.y << ";" << data.normal.z << ";";
 		outStream << data.rms << ";";
 		outStream << horizExt << ";";

@@ -1,4 +1,4 @@
-project( ccViewer VERSION 1.38.0 )
+project( ccViewer VERSION 1.42.0 )
 
 include( CMakePolicies NO_POLICY_SCOPE )
 

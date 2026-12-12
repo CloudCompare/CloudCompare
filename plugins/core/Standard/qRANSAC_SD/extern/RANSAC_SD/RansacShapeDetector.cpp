@@ -219,7 +219,7 @@ bool RansacShapeDetector::FindBestCandidate(CandidatesType &candidates,
 	}
 
 	MiscLib::Vector< Candidate * > candHeap;
-	for(size_t i = candidates.size() - 1; i != -1; --i)
+	for(size_t i = candidates.size(); i--;)
 	{
 		if(CandidateFailureProbability(
 			candidates[i].ExpectedValue(),
@@ -325,7 +325,7 @@ bool RansacShapeDetector::FindBestCandidate(CandidatesType &candidates,
 		candidates.back().ExpectedValue(),
 		currentSize - numInvalid, drawnCandidates, numLevels);
 
-	for(size_t i = bestCandidate - 1; i != -1; --i)
+	for(size_t i = bestCandidate; i--;)
 	{
 		float iFailProb = CandidateFailureProbability(candidates[i].ExpectedValue(),
 			currentSize - numInvalid, drawnCandidates, numLevels);

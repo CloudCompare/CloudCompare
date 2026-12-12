@@ -70,6 +70,8 @@ class CCPLUGIN_LIB_API ccColorScaleEditorDialog : public QDialog
 
 	void onStepModified(int);
 
+	void selectPreviousStep();
+	void selectNextStep();
 	void deletecSelectedStep();
 
 	void changeSelectedStepColor();

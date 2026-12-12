@@ -1207,7 +1207,8 @@ void ccColorScalesManager::toPersistentSettings() const
 	// add each scale
 	for (const auto& scale : m_scales)
 	{
-		if (!scale->isReadOnly()) // read-only scales are pre-defined ones!
+		if (!scale->isReadOnly() // read-only scales are pre-defined ones!
+		    && !scale->isTemporary())
 		{
 			settings.beginGroup(scale->getUuid());
 

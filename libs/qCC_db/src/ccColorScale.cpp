@@ -46,6 +46,7 @@ ccColorScale::ccColorScale(const QString& name, const QString& uuid /*=QString()
     , m_updated(false)
     , m_relative(true)
     , m_readOnly(false)
+    , m_temporary(false)
     , m_absoluteMinValue(0.0)
     , m_absoluteRange(1.0)
 {
@@ -65,6 +66,7 @@ ccColorScale::Shared ccColorScale::copy(const QString& uuid /*=QString()*/) cons
 	{
 		newCS->m_relative         = m_relative;
 		newCS->m_readOnly         = m_readOnly;
+		newCS->m_temporary        = m_temporary;
 		newCS->m_absoluteMinValue = m_absoluteMinValue;
 		newCS->m_absoluteRange    = m_absoluteRange;
 		newCS->m_steps            = m_steps;
@@ -263,6 +265,13 @@ bool ccColorScale::toFile(QFile& out, short dataVersion) const
 		}
 	}
 
+	if (dataVersion >= 58)
+	{
+		// temporary state (dataVersion>=58)
+		if (out.write((const char*)&m_temporary, sizeof(bool)) < 0)
+			return WriteError();
+	}
+
 	return true;
 }
 
@@ -347,11 +356,27 @@ bool ccColorScale::fromFile(QFile& in, LoadingContext& context)
 		}
 	}
 
+	if (context.dataVersion >= 58)
+	{
+		// temporary state (dataVersion>=58)
+		if (in.read((char*)&m_temporary, sizeof(bool)) < 0)
+			return ReadError();
+	}
+	else
+	{
+		m_temporary = false;
+	}
+
 	return true;
 }
 
 short ccColorScale::minimumFileVersion() const
 {
+	if (m_temporary)
+	{
+		return 58;
+	}
+
 	if (!m_customLabels.empty())
 	{
 		for (const auto& customLabel : m_customLabels)

@@ -68,8 +68,9 @@
     v5.5 - 11/10/2024 - Scalar fields with 'double' offset and names as std::string
     v5.6 - 02/18/2025 - Circle entity
     v5.7 - 10/01/2025 - Disc entity
+    v5.8 - 11/28/2026 - Temporary ccColorScale
 **/
-const unsigned c_currentDBVersion = 57; // 5.7
+const unsigned c_currentDBVersion = 58; // 5.8
 
 //! Default unique ID generator (using the system persistent settings as we did previously proved to be not reliable)
 static ccUniqueIDGenerator::Shared s_uniqueIDGenerator(new ccUniqueIDGenerator);

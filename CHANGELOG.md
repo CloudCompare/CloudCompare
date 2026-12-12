@@ -518,6 +518,8 @@ Bug fixes:
 	- LAS files: the unused bytes of the Extra Bytes VLR header (the 'reserved' field and the end of the user ID) were saved uninitialized, while the LAS specification requires them to be 0
 	- LAS files: the copy of the VLRs (including the Extra Bytes VLR) made when saving a file was never released
 	- ccViewer: the default OpenGL surface format was set a second time, after the application was created, replacing the one set at startup. It is now set once, as in CloudCompare.
+	- qFacets: the Facets plugin CSV export now writes the GlobalCenterX/Y/Z values with 6 decimals instead of 6 significant digits,
+		and the -COORDS_IN_CSV polygon coordinates in global coordinates (they were in local, shifted coordinates)
 
 Unresolved anomalies:
 	- 'LAS.vlrs' meta-data items saved in BIN files with any version prior to 2.14.beta cannot be restored anymore due to Qt 6

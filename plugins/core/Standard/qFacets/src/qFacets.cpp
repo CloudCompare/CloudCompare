@@ -1281,7 +1281,7 @@ bool qFacets::ExecuteExportFacetsInfo(const qFacets::FacetSet& facets,
 
 		outStream << data.facetIndex << ";";
 		outStream << data.center.x << ";" << data.center.y << ";" << data.center.z << ";";
-		outStream << data.globalCenter.x << ";" << data.globalCenter.y << ";" << data.globalCenter.z << ";";
+		outStream << QString::number(data.globalCenter.x, 'f', 6) << ";" << QString::number(data.globalCenter.y, 'f', 6) << ";" << QString::number(data.globalCenter.z, 'f', 6) << ";";
 		outStream << data.normal.x << ";" << data.normal.y << ";" << data.normal.z << ";";
 		outStream << data.rms << ";";
 		outStream << horizExt << ";";
@@ -1366,7 +1366,7 @@ QString qFacets::PolylineCoordsToWKT_POLYGONZ(const ccPolyline* polyline, unsign
 		// Access the point using the standard ccPolyline interface
 		// x, y, z = cccorelib.CCVector3(), cccorelib.CCVector3(), cccorelib.CCVector3()
 		// vertices_cloud.getPoint(i, x, y, z)
-		CCVector3d p = polyline->getPoint(i)->toDouble();
+		CCVector3d p = polyline->toGlobal3d(*polyline->getPoint(i));
 		// const ccHPoint& p = polyline->getPoint(i);
 
 		if (i > 0)
@@ -1382,7 +1382,7 @@ QString qFacets::PolylineCoordsToWKT_POLYGONZ(const ccPolyline* polyline, unsign
 		wkt.append(locale.toString(p.z, 'f', precision));
 	}
 	// close the PolygonZ
-	CCVector3d p = polyline->getPoint(0)->toDouble();
+	CCVector3d p = polyline->toGlobal3d(*polyline->getPoint(0));
 	wkt.append(", "); // Separator between points
 	wkt.append(locale.toString(p.x, 'f', precision));
 	wkt.append(" ");

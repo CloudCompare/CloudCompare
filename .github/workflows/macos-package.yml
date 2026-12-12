@@ -11,6 +11,8 @@
 #   MACOS_NOTARY_KEY            the .p8 key, in base64
 #   MACOS_NOTARY_KEY_ID         key ID
 #   MACOS_NOTARY_ISSUER_ID      issuer ID
+#
+# On a version tag, a notarized DMG is also attached to the GitHub release.
 
 name: macOS package
 
@@ -28,6 +30,9 @@ jobs:
     name: macOS package (Apple Silicon)
     runs-on: macos-latest
     timeout-minutes: 180
+    outputs:
+      name: ${{ steps.name.outputs.name }}
+      notarized: ${{ steps.secrets.outputs.notarize }}
 
     steps:
       - name: Checkout
@@ -209,3 +214,25 @@ jobs:
       - name: Remove the signing keychain
         if: always() && steps.secrets.outputs.sign == 'true'
         run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+
+  release:
+    name: Attach the DMG to the release
+    needs: package
+    if: github.ref_type == 'tag' && needs.package.outputs.notarized == 'true'
+    runs-on: ubuntu-latest
+    # only this small job can write to the repository
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download the DMG
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.package.outputs.name }}
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.package.outputs.name }}
+        # the release is created by source-release.yml, which ends long before the notarization
+        run: gh release upload "$GITHUB_REF_NAME" "$NAME.dmg" "$NAME.dmg.sha256" --repo "$GITHUB_REPOSITORY" --clobber

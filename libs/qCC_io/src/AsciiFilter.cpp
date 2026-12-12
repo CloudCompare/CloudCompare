@@ -575,7 +575,7 @@ CC_FILE_ERROR AsciiFilter::loadStream(QTextStream&    stream,
 	if (openDialog.setInput(filenameOrTitle, &stream, parameters.alwaysDisplayLoadDialog))
 	{
 		// if we should use the previous sequence ('Apply all')
-		forceDialogDisplay = false;
+		forceDialogDisplay = parameters.sessionStart; // apply all cannot apply to a new session
 	}
 
 	QString dummyStr;

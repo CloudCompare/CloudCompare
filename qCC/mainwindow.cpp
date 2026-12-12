@@ -594,6 +594,7 @@ void MainWindow::connectActions()
 
 	//"Edit > Circle" menu
 	connect(m_ui->actionPromoteCircleToCylinder, &QAction::triggered, this, &MainWindow::doActionPromoteCircleToCylinder);
+	connect(m_ui->actionPromoteCircleToDisc, &QAction::triggered, this, &MainWindow::doActionPromoteCircleToDisc);
 
 	//"Edit > Sensor > Ground-Based lidar" menu
 	connect(m_ui->actionShowDepthBuffer, &QAction::triggered, this, &MainWindow::doActionShowDepthBuffer);
@@ -12212,6 +12213,7 @@ void MainWindow::enableUIItems(dbTreeSelectionInfo& selInfo)
 	m_ui->actionComparePlanes->setEnabled(selInfo.planeCount == 2);
 
 	m_ui->actionPromoteCircleToCylinder->setEnabled((selInfo.selCount == 1) && (selInfo.circleCount == 1));
+	m_ui->actionPromoteCircleToDisc->setEnabled((selInfo.selCount == 1) && (selInfo.circleCount == 1));
 
 	m_ui->actionFindBiggestInnerRectangle->setEnabled(exactlyOneCloud);
 
@@ -12743,6 +12745,36 @@ void MainWindow::doActionPromoteCircleToCylinder()
 	addToDB(cylinder, true, true);
 	setSelectedInDB(circle, false);
 	setSelectedInDB(cylinder, true);
+}
+
+void MainWindow::doActionPromoteCircleToDisc()
+{
+	if (!haveOneSelection())
+	{
+		assert(false);
+		return;
+	}
+
+	ccCircle* circle = ccHObjectCaster::ToCircle(m_selectedEntities.front());
+	if (!circle)
+	{
+		assert(false);
+		return;
+	}
+
+	ccDisc* disc = new ccDisc(static_cast<PointCoordinateType>(circle->getRadius()),
+	                          &circle->getGLTransformationHistory(),
+	                          tr("Disc from ") + circle->getName());
+
+	circle->setEnabled(false);
+	if (circle->getParent())
+	{
+		circle->getParent()->addChild(disc);
+	}
+
+	addToDB(disc, true, true);
+	setSelectedInDB(circle, false);
+	setSelectedInDB(disc, true);
 }
 
 void MainWindow::populateActionList()

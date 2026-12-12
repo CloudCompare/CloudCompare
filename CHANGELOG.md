@@ -9,8 +9,8 @@ New features:
 		- import only; each 'element' is loaded as its own mesh, with its rotation and translation applied
 
 	- Edit > Polyline > Extrude
-		- vertical extrusion within specified ownward (-Z) and upward (+Z) offsets
-
+		- vertical extrusion within specified downward (-Z) and upward (+Z) offsets
+	
 	- Edit > Color > Gaussian filter
 	- Edit > Color > Bilateral filter
 	- Edit > Color > Median filter
@@ -20,8 +20,10 @@ New features:
 	- New entity: Circle
 		- specific polyline that is currently the result of the 'Tools > Fit > Circle' method
 		- the user can control the radius and the display resolution
-		- New method: 'Edit > Circle > Promote to Cylinder'
-			-can be used on a Circle entity to derive a cylinder from it (CC will simply ask for the cylinder height)
+	- New method: 'Edit > Circle > Promote to Cylinder'
+		-can be used on a Circle entity to derive a cylinder from it (CC will simply ask for the cylinder height)
+	- New method: 'Edit > Circle > Promote to Disc'
+		-can be used on a Circle entity to derive a disc from it
 
 	- New entity: Disc
 		- the user can control the radius and the display resolution

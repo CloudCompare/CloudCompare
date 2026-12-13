@@ -2396,18 +2396,16 @@ static LoadedScan LoadScan(const e57::Node& node, QString& guidStr, ccProgressDi
 		else
 			intensitySF->setColorScale(ccColorScalesManager::GetDefaultScale(ccColorScalesManager::GREY));
 		cloud->setCurrentDisplayedScalarField(cloud->getScalarFieldIndexByName(intensitySF->getName()));
-		cloud->showSF(true);
 	}
 
 	if (timeStampSF)
 	{
 		timeStampSF->computeMinAndMax();
 		timeStampSF->setColorScale(ccColorScalesManager::GetDefaultScale(ccColorScalesManager::GREY));
-		// Only display the timestamps if no other scalar field is already shown (e.g. intensity).
+		// Only select the timestamps if no other scalar field is already selected (e.g. intensity).
 		if (cloud->getCurrentDisplayedScalarFieldIndex() < 0)
 		{
 			cloud->setCurrentDisplayedScalarField(cloud->getScalarFieldIndexByName(timeStampSF->getName()));
-			cloud->showSF(true);
 		}
 	}
 
@@ -2416,10 +2414,11 @@ static LoadedScan LoadScan(const e57::Node& node, QString& guidStr, ccProgressDi
 		returnIndexSF->computeMinAndMax();
 		cloud->setCurrentDisplayedScalarField(cloud->getScalarFieldIndexByName(returnIndexSF->getName()));
 		ccLog::Warning("[E57] Cloud has multiple echoes: use 'Edit > Scalar Fields > Filter by value' to extract one component");
-		cloud->showSF(true);
 	}
 
+	// As with LAS files, show the colors if there are any, else the selected scalar field
 	cloud->showColors(hasColors);
+	cloud->showSF(!hasColors && cloud->hasDisplayedScalarField());
 	cloud->setVisible(true);
 
 	// we don't deal with virtual transformation (yet)

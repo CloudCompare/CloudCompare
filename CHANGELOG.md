@@ -278,6 +278,8 @@ Improvements:
 		- CC will now properly handle the case when a reflective transformation has been applied to a cloud (see bug fixes)
 		- Empty scans will not trigger an error anymore (just a warning message)
 		- E57 timestamps are now loaded as scalar fields
+		- a scan with both colors and intensities is now displayed with its colors (as LAS files are). The intensity scalar field
+			is still loaded and selected, and is saved back as intensity
 		- image viewport projection now accounts for the principal point (principalPointX/Y) specified in pinhole image metadata
 
 	- PLY files:

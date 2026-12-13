@@ -20,7 +20,7 @@ elements which are returned in p[1..n].*/
 	{
 		for(j = i; j < n; ++j)
 		{
-			for(sum = a[i * n + j], k = i - 1; k != -1; --k)
+			for(sum = a[i * n + j], k = i; k--;)
 				sum -= a[i * n + k] * a[j * n + k];
 			if(i == j)
 			{
@@ -49,7 +49,7 @@ elements which are returned in p[1..n].*/
 	{
 		for(j = i; j < N; ++j)
 		{
-			for(sum = a[i * N + j], k = i - 1; k != -1; --k)
+			for(sum = a[i * N + j], k = i; k--;)
 				sum -= a[i * N + k] * a[j * N + k];
 			if(i == j)
 			{
@@ -78,11 +78,11 @@ x in the calling sequence, which is allowed.*/
 	ScalarT sum;
 	for(i = 0; i < n; i++)
 	{ // Solve L . y = b, storing y in x.
-		for(sum = b[i], k = i-1; k != -1; --k)
+		for(sum = b[i], k = i; k--;)
 			sum -= a[i * n + k] * x[k];
 		x[i] = sum / p[i];
 	}
-	for(i = n - 1; i != -1; --i)
+	for(i = n; i--;)
 	{ // Solve LT . x = y.
 		for(sum = x[i], k = i + 1; k < n; ++k)
 			sum -= a[k * n + i] * x[k];
@@ -103,11 +103,11 @@ x in the calling sequence, which is allowed.*/
 	ScalarT sum;
 	for(i = 0; i < N; i++)
 	{ // Solve L . y = b, storing y in x.
-		for(sum = b[i], k = i-1; k != -1; --k)
+		for(sum = b[i], k = i; k--;)
 			sum -= a[i * N + k] * x[k];
 		x[i] = sum / p[i];
 	}
-	for(i = N - 1; i != -1; --i)
+	for(i = N; i--;)
 	{ // Solve LT . x = y.
 		for(sum = x[i], k = i + 1; k < N; ++k)
 			sum -= a[k * N + i] * x[k];

@@ -33,9 +33,6 @@
 // qCC_db
 #include <ccHObject.h>
 #include <ccLog.h>
-#include <ccMaterial.h>
-#include <ccMaterialSet.h>
-#include <ccMesh.h>
 #include <ccPlane.h>
 #include <ccPointCloud.h>
 #include <ccProgressDialog.h>

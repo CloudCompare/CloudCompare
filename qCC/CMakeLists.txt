@@ -26,7 +26,7 @@ file( GLOB source_list *.cpp )
 file( GLOB ui_list ui_templates/*.ui )
 file( GLOB qrc_list *.qrc )
 
-file( GLOB txt_list TODO.txt ${CloudCompareProjects_SOURCE_DIR}/CHANGELOG.md )
+file( GLOB txt_list TODO.txt ${CloudCompareProjects_SOURCE_DIR}/CHANGELOG.md wiki_command_line.txt )
 
 add_subdirectory( db_tree )
 add_subdirectory( pluginManager )

@@ -274,7 +274,7 @@ ccDBRoot::ccDBRoot(ccCustomQTreeView* dbTreeWidget, QTreeView* propertiesTreeWid
 	m_sortChildrenAZ                   = new QAction(tr("Sort children by name (A-Z)"), this);
 	m_sortChildrenZA                   = new QAction(tr("Sort children by name (Z-A)"), this);
 	m_selectByTypeAndName              = new QAction(tr("Select children by type and/or name"), this);
-	m_exportImages                     = new QAction(tr("Export images"), this);
+	m_exportImages                     = new QAction(tr("Export images (recursive)"), this);
 	m_deleteSelectedEntities           = new QAction(tr("Delete"), this);
 	m_toggleSelectedEntities           = new QAction(tr("Toggle"), this);
 	m_toggleSelectedEntitiesVisibility = new QAction(tr("Toggle visibility"), this);

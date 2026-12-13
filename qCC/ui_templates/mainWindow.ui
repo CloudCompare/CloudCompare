@@ -357,6 +357,7 @@
       <string>Circle</string>
      </property>
      <addaction name="actionPromoteCircleToCylinder"/>
+     <addaction name="actionPromoteCircleToDisc"/>
     </widget>
     <addaction name="menuColors"/>
     <addaction name="menuNormals"/>
@@ -3385,6 +3386,15 @@ The active scalar field should have integer values.</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+A</string>
+   </property>
+  </action>
+  <action name="actionPromoteCircleToDisc">
+   <property name="icon">
+    <iconset resource="../icons.qrc">
+     <normaloff>:/CC/images/dbMiscGeomSymbol.png</normaloff>:/CC/images/dbMiscGeomSymbol.png</iconset>
+   </property>
+   <property name="text">
+    <string>Promote to disc</string>
    </property>
   </action>
  </widget>

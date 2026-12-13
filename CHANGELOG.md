@@ -10,7 +10,15 @@ New features:
 
 	- Edit > Polyline > Extrude
 		- vertical extrusion within specified downward (-Z) and upward (+Z) offsets
-	
+
+	- Edit > Scalar fields > Scalar Fields Manager
+		- this tool will display statistics about all the scalar fields associated to the selected entity at once (the entity can be changed via the dialog combo-box)
+		- options to:
+			- call the SF Arithmetic tool
+			- add a constant SF
+			- show the histogram of the highlighted SFs (if any)
+			- delete the highlighted SFs (if any)
+
 	- Edit > Color > Gaussian filter
 	- Edit > Color > Bilateral filter
 	- Edit > Color > Median filter
@@ -28,6 +36,39 @@ New features:
 	- New entity: Disc
 		- the user can control the radius and the display resolution
 		- distances between a point cloud and a disc can be computed with 'Tools > Distances > Cloud/primitive dist'
+		
+	- New tool: Edit > Scalar fields > Scalar Field Manager
+
+	- New option to discard the confirmation popup dialog when exiting CloudCompare
+		- one can choose to discard it the first time it appears
+		- it can then be restored via the 'Display > Display settings' menu entry
+
+	- New tool: 'Display > Current 3D view Information'
+		- display some pieces of information on the current 3D view (resolution, pixel size, image size, camera orientation, etc.)
+		- also available via the new 'info' button of the 'Display > Render to file' option (taking into account a potential scaling)
+
+	- New setting dialog to customize keyboard shortcuts for common CC actions
+
+	- DB tree: new context menu option 'Export images'
+		- to export as PNG files all images highlighted or children of highlighted entities (recursive)
+		- thanks to https://github.com/stolariks for the initial contribution
+
+	- New method: Display > Lights > Set Custom Light position
+		- to manually set (or read) the custom light 3D position
+		- shortcut: ALT + F7
+
+	- New stereo rendering mode: 'Side-by-side'
+		- can be used with any stereo glasses / headset that support this mode
+		- simply splits the screen into two 3D views (left / right)
+
+	- New 'Cut pursuit' segmentation algorithm
+		- Tools > Segmentation > Cut pursuit
+		- can be used to segment a cloud into piece-wise constant regions, based on one or several scalar fields
+		- based on the paper "Parallel Cut Pursuit for Minimization of the Graph Total Variation" (Raguet et al., 2019)
+
+	- New 'X-ray' rendering mode for point clouds
+		- new sets of global parameters to control the X-ray effect (exposure, background colors, etc.) in the Display Settings dialog
+		- new per-cloud parameters to control the X-ray effect (enable/disable, exposure override) in the cloud properties dialog
 
 	- New Command line options
 		- New command -MATCH_SCALES {BB_MAX_DIM|BB_VOLUME|PCA_MAX_DIM|ICP} [-REFERENCE {index}] [-RMS_DIFF {value}] [-OVERLAP {percent}] [-MIN_SCALE {value}] [-MAX_SCALE {value}]
@@ -129,38 +170,6 @@ New features:
 			  - -COORDS_IN_CSV will add facet polyline coordinates to the csv file in wkt format "POLYGONZ(x1 y1 z1,x2 y2 z2,...,x1 y1 z1)". default=false
 					If present then -USE_NATIVE_ORIENTATION etc will apply.
 
-	- New option to discard the confirmation popup dialog when exiting CloudCompare
-		- one can choose to discard it the first time it appears
-		- it can then be restored via the 'Display > Display options' menu entry
-
-	- New tool: 'Display > Current 3D view Information'
-		- display some pieces of information on the current 3D view (resolution, pixel size, image size, camera orientation, etc.)
-		- also available via the new 'info' button of the 'Display > Render to file' option (taking into account a potential scaling)
-
-	- New setting dialog to customize keyboard shortcuts for common CC actions
-
-	- DB tree: new context menu option 'Export images'
-		- to export as PNG files all images highlighted or children of highlighted entities (recursive)
-		- thanks to https://github.com/stolariks for the initial contribution
-
-	- New method: Display > Lights > Set Custom Light position
-		- to manually set (or read) the custom light 3D position
-		- shortcut: ALT + F7
-
-	- New stereo rendering mode: 'Side-by-side'
-		- can be used with any stereo glasses / headset that support this mode
-		- simply splits the screen into two 3D views (left / right)
-	- (the Oculus support has been dropped)
-
-	- New 'Cut pursuit' segmentation algorithm
-		- Tools > Segmentation > Cut pursuit
-		- can be used to segment a cloud into piecewise constant regions, based on one or several scalar field
-		- based on the paper "Parallel Cut Pursuit for Minimization of the Graph Total Variation" (Raguet et al., 2019)
-
-	- New 'X-ray' rendering mode for point clouds
-		- new sets of global parameters to control the X-ray effect (exposure, background colors, etc.) in the Display Settings dialog
-		- new per-cloud parameters to control the X-ray effect (enable/disable, exposure override) in the cloud properties dialog
-
 New plugins
 
 	- G3 Point: granulometry made simple in CloudCompare
@@ -172,9 +181,6 @@ New plugins
   		- exports detected volumes as individual meshes
 		- option to generate CSV report
 		
-	- 3D Forest Inventory
-		- previously available as a Python plugin, now a standalone C++ one
-		
 	- FWF: LAS full waveforms advanced processing
 		- github repository: https://github.com/dgirardeau/qFWF.git
 		- Documentation: https://lidar.univ-rennes.fr/en/fwf
@@ -183,6 +189,9 @@ New plugins
 		- https://github.com/DanielRoncelli/qSemSeg
 
 Improvements:
+
+	- 3D Forest Inventory
+		- previously available as a Python plugin, now a standalone C++ one
 
 	- Display speed of clouds and meshes has been improved a lot
 		- use of a composite GLSL 1.2 program
@@ -281,7 +290,7 @@ Improvements:
 		- it will then restore these pieces of information when saving the clouds and images back as an E57 file, effectively
 			preserving the image sensor definition
 		- CC will now properly handle the case when a reflective transformation has been applied to a cloud (see bug fixes)
-		- Empty scans will not trigger an error anymore (just a warning message)
+		- empty scans will not trigger an error anymore (just a warning message)
 		- E57 timestamps are now loaded as scalar fields
 		- image viewport projection now accounts for the principal point (principalPointX/Y) specified in pinhole image metadata
 
@@ -324,6 +333,7 @@ Improvements:
 	- M3C2 plugin
 		- better handling of the normal mode
 		- option to select either 2 (ref + comp) or 3 (ref + comp + core) clouds to activate the plugin
+		- better naming of output clouds
 
 	- TreeIso plugin
 		- updated version, faster and more robust
@@ -341,27 +351,28 @@ Improvements:
 		- introduction of a dialog to let the user set the fitting parameters or force the sphere radius
 
 	- 'Edit > Normals > Compute'
-		- When "use scan grid(s) whenever possible" is checked for Neighbors, it is now possible to use a preferred orientation when "Use scan grid(s) whenever possible" and "Use sensor(s) whenever possible" are unchecked
+		- when "use scan grid(s) whenever possible" is checked for Neighbors, it is now possible to use a preferred orientation when "Use scan grid(s) whenever possible" and "Use sensor(s) whenever possible" are unchecked
 
 	- Color scales:
-		- New default color scales: ASPRS classes and ASPRS classes with labels
+		- new default color scales: ASPRS classes and ASPRS classes with labels
 			- The 'ASPRS classes' scale will now be used by default when loading the LAS classification field
-		- Improvement of the color scale preview (better accuracy)
+		- improvement of the color scale preview (better accuracy)
 	
-	- Color Scale Editor: two new buttons to select the previous and next slider (once a first slider is selected)
+	- Color Scales Manager: two new buttons to select the previous and next slider (once a first slider is selected)
 
 	- Point picking dialog
-		- New shortcuts:
+		- new shortcuts:
 			- I: pick 1 point and display its (i)nformation
 			- D: pick 2 points and display the (d)istance
 			- A: pick 3 points and display the (a)ngles
 			- R: draw a (r)ectangle with a subtitle
 			- S: (s)ave the current label
-		- All scalar fields of the picked point are now shown in the resulting Label properties dialog.
+		- all scalar fields of the picked point are now shown in the resulting Label properties dialog
 
 	- Cross section tool
 		- the default bounding-box is now very slightly larger than the entities bounding-box so as
 			to avoid display display artefacts and small accuracy issue when segmenting the entities
+		- new 'invert' button to invert the selection (i.e. the 'inside' and 'outside' of the box)
 
 	- Graphical segmentation tool
 		- new tool button to switch between RGB and SF colors (if present)
@@ -401,6 +412,7 @@ Improvements:
 		- on Windows, option to compile with the 3DxWare SDK or the generic hidapi library
 
 	- Tools > Other > Compute geometric feature
+		- faster computation of multiple geometric features (only one octree traversal)
 		- new geometric features: (from "Obtaining a Best Fitting Plane Through 3D Georeferenced Data", Fernandez, 2005)
 			- Degree of planarity (M): ln(L1 / L3)
 			- Degree of linearity (K): ln(L1 / L2) / ln(L2 / L3)
@@ -425,12 +437,6 @@ Improvements:
 			get a lower weight, so that the outliers (noise, parts that don't overlap, moving objects, etc.) have less influence on the result
 		- the options below 'Final overlap' (error metric, robust weighting, scale adjustment, normals and max thread count) are now in a new 'Advanced' tab
 
-	- Cross Section (clipping box) tool
-		- new 'invert' button to invert the selection (i.e. the 'inside' and 'outside' of the box)
-
-	- Tools > Other > Compute geometric feature:
-		- faster computation of multiple geometric features (only one octree traversal)
-
 	- ASCII loading dialog
 		- the column types set by hand are now kept after changing the number of lines to skip, or when a header line appeared.
 		- CC now warns the user when a file has more columns than it can handle (only the first 512 columns are loaded,
@@ -440,16 +446,15 @@ Improvements:
 
 	- Others:
 		- the Subsampling dialog won't allow the user to input sampling modulation parameters if all SF values are the same
-		- the shortcut to the 'Level' tool in the 'View' toolbar (left) has been removed. Contrarily to the other options in this toolbar,
-			the Level tool can change the cloud coordinates, and not only the camera position. This could lead to strange issues when the
-			GUI is frozen, but not the View toolbar.
-		- the Box primitive is now a real box mesh, with only 8 vertices, instead of 6 independent planes.
-		- better naming of M3C2 output clouds
+		- the shortcut to the 'Level' tool in the 'View' toolbar (left) has been removed
+			- contrarily to the other options in this toolbar,the Level tool can change the cloud coordinates, and not only the camera position. This could lead to strange issues when the GUI is frozen, but not the View toolbar.
+		- the Box primitive is now a real box mesh, with only 8 vertices, instead of 6 independent planes
 		- Ukrainian translation is now available
 		- CSV matrix files can now be loaded with empty cells
 		- the 'Escape' key should now allow to close any currently opened 'overlay' dialog in the top right corner of the 3D views (point picking, rotate/translate, etc.)
-		- CloudCompare is now built upon Qt 6.
-		- Removed Gamepad support (QGamepad is no longer part of Qt starting from Qt6).
+		- CloudCompare is now built upon Qt 6
+		- removed Gamepad support (QGamepad is no longer part of Qt starting from Qt6)
+		- removed Oculus support
 		- point picking now works on mesh displayed with wireframe
 		- the PoissonRecon library (used by the Poisson Surface reconstruction plugin) has been updated to version 18.76
 		- dxflib upgraded from version 3.17.0 to 3.26.4

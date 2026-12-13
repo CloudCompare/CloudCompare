@@ -47,7 +47,7 @@ static ccPointCloud* CreateCloud()
 	return cloud;
 }
 
-// Gives the cloud colors, or an 'Intensity' scalar field (the name the E57 filter saves as intensity), or both
+// adds colors and/or an 'Intensity' scalar field (saved as the E57 intensity)
 static bool AddColorsAndIntensity(ccPointCloud* cloud, bool withColors, bool withIntensity)
 {
 	if (withColors)
@@ -97,9 +97,9 @@ static CC_FILE_ERROR Load(FileIOFilter& filter, const QString& filename, ccHObje
 	return filter.loadFile(filename, container, loadParams);
 }
 
-// Saves a small generated cloud and loads it back. With normals, checks that the points and the
-// normals did not move: with a sensor pose, the filter saves them in the scan coordinate system
-// and the loader applies the pose again. With colors and intensities, checks which one is displayed.
+// Saves a small generated cloud with normals, loads it back and checks that the points and the
+// normals did not move. With a sensor pose, the filter saves them in the scan coordinate system
+// and the loader applies the pose again.
 class TestE57Filter : public QObject
 {
 	Q_OBJECT
@@ -176,7 +176,7 @@ class TestE57Filter : public QObject
 		QTest::newRow("colors only") << true << false;
 	}
 
-	// As with LAS files, a scan's colors are shown if it has any, else its intensities
+	// colors are shown if any (as with LAS files), else the intensities
 	void colorsOrIntensityShownOnLoad()
 	{
 		QFETCH(bool, withColors);
@@ -206,7 +206,7 @@ class TestE57Filter : public QObject
 		QCOMPARE(loadedCloud->colorsShown(), withColors);
 		QCOMPARE(loadedCloud->sfShown(), !withColors);
 
-		// the intensities are still loaded and selected, one click away in the GUI
+		// the intensities are still loaded and selected
 		const int intensityIndex = loadedCloud->getScalarFieldIndexByName("Intensity");
 		QCOMPARE(intensityIndex >= 0, withIntensity);
 		QCOMPARE(loadedCloud->getCurrentDisplayedScalarFieldIndex(), intensityIndex);

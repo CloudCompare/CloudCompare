@@ -2416,7 +2416,7 @@ static LoadedScan LoadScan(const e57::Node& node, QString& guidStr, ccProgressDi
 		ccLog::Warning("[E57] Cloud has multiple echoes: use 'Edit > Scalar Fields > Filter by value' to extract one component");
 	}
 
-	// As with LAS files, show the colors if there are any, else the selected scalar field
+	// show the colors if any (as with LAS files), else the selected scalar field
 	cloud->showColors(hasColors);
 	cloud->showSF(!hasColors && cloud->hasDisplayedScalarField());
 	cloud->setVisible(true);

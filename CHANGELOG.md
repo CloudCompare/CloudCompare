@@ -1,6 +1,13 @@
 CloudCompare Version History
 ============================
 
+v2.14.1.alpha (Zaporijia) - (??/??/????)
+----------------------
+
+Bug fix:
+	- Fix a bug in the LAS Extra Scalar Field reading/writing code that could lead to a crash when loading a BIN file
+		containing a cloud with extra scalar fields (https://github.com/CloudCompare/CloudCompare/issues/2573)
+
 v2.14.0 (Zaporijia) - (12/13/2026)
 ----------------------
 New features:

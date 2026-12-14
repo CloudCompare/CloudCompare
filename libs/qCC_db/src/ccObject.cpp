@@ -273,7 +273,9 @@ bool ccObject::fromFile(QFile& in, LoadingContext& context)
 	assert(in.isOpen() && (in.openMode() & QIODevice::ReadOnly));
 
 	if (context.dataVersion < 20)
+	{
 		return CorruptError();
+	}
 
 	// DGM: if we are here, we assume the class ID has already been read!
 	// Call ccObject::readClassIDFromFile if necessary
@@ -285,7 +287,9 @@ bool ccObject::fromFile(QFile& in, LoadingContext& context)
 	// unique ID (dataVersion>=20)
 	uint32_t uniqueID = 0;
 	if (in.read((char*)&uniqueID, 4) < 0)
+	{
 		return ReadError();
+	}
 	// DGM: this ID will be useful to recreate dynamic links between entities later!
 	if (context.oldToNewIDMap.contains(uniqueID))
 	{
@@ -297,7 +301,9 @@ bool ccObject::fromFile(QFile& in, LoadingContext& context)
 	{
 		char name[256];
 		if (in.read(name, 256) < 0)
+		{
 			return ReadError();
+		}
 		setName(name);
 	}
 	else //(dataVersion>=22)
@@ -309,7 +315,9 @@ bool ccObject::fromFile(QFile& in, LoadingContext& context)
 	// flags (dataVersion>=20)
 	uint32_t objFlags = 0;
 	if (in.read((char*)&objFlags, 4) < 0)
+	{
 		return ReadError();
+	}
 	m_flags = (unsigned)objFlags;
 
 	// meta data (dataVersion>=30)
@@ -318,7 +326,9 @@ bool ccObject::fromFile(QFile& in, LoadingContext& context)
 		// count
 		uint32_t metaDataCount = 0;
 		if (in.read((char*)&metaDataCount, 4) < 0)
+		{
 			return ReadError();
+		}
 
 		//"key + value" pairs
 		for (uint32_t i = 0; i < metaDataCount; ++i)

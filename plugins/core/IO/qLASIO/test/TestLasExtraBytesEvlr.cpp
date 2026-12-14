@@ -55,7 +55,7 @@ namespace
 		QDataStream stream(&bytes, QIODevice::WriteOnly);
 		for (const LasExtraScalarField& field : fields)
 		{
-			stream << field;
+			field.toDataStream(stream);
 		}
 		return bytes;
 	}

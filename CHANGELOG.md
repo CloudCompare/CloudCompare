@@ -1,6 +1,12 @@
 CloudCompare Version History
 ============================
 
+v2.14.1 (Zaporijia) - (unreleased)
+----------------------
+Bug fixes:
+	- qFacets: the -FACETS -MIN_POINTS_PER_FACET command line option was only recognized without its leading dash
+		(as 'MIN_POINTS_PER_FACET'), unlike the other -FACETS options and the documented syntax
+
 v2.14.0 (Zaporijia) - (12/13/2026)
 ----------------------
 New features:

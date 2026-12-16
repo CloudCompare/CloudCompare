@@ -28,6 +28,7 @@
 #include <QAction>
 #include <QHash>
 #include <QMessageBox>
+#include <QRegularExpression>
 #include <QSettings>
 
 constexpr int ACTION_NAME_COLUMN  = 0;
@@ -73,7 +74,7 @@ ccShortcutDialog::ccShortcutDialog(const QList<QAction*>& actions, QWidget* pare
 	int row = 0;
 	for (QAction* action : actions)
 	{
-		auto* actionWidget = new QTableWidgetItem(action->icon(), action->text());
+		auto* actionWidget = new QTableWidgetItem(action->icon(), GetDisplayName(action));
 		actionWidget->setFlags(actionWidget->flags() & ~Qt::ItemIsEditable);
 		m_ui->tableWidget->setItem(row, ACTION_NAME_COLUMN, actionWidget);
 
@@ -86,6 +87,15 @@ ccShortcutDialog::ccShortcutDialog(const QList<QAction*>& actions, QWidget* pare
 }
 
 ccShortcutDialog::~ccShortcutDialog() = default;
+
+QString ccShortcutDialog::GetDisplayName(const QAction* action)
+{
+	// '(&X)' is removed (translated texts), '&&' becomes '&' and '&X' becomes 'X'.
+	// An ampersand followed by a space is a real one (e.g. 'Zoom & Center').
+	static const QRegularExpression mnemonicFilter(R"(\s*\(&[^&\s]\)|&(&|(?=\S)))");
+
+	return action->text().replace(mnemonicFilter, "\\1");
+}
 
 void ccShortcutDialog::restoreShortcutsFromQSettings() const
 {
@@ -174,7 +184,7 @@ void ccShortcutDialog::handleDoubleClick(QTableWidgetItem* item)
 			QMessageBox::critical(
 			    this,
 			    "Shortcut conflict",
-			    QString("The shortcut entered would conflict with the one for `%1`").arg(conflict->text()));
+			    QString("The shortcut entered would conflict with the one for `%1`").arg(GetDisplayName(conflict)));
 			return;
 		}
 	}

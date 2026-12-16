@@ -63,6 +63,12 @@ class ccShortcutDialog final : public QDialog
 
 	void restoreShortcutsFromQSettings() const;
 
+	//! Returns the name of an action as it should be displayed in a list
+	/** The text of an action can contain mnemonic markers, which only make sense in menus
+	    (e.g. "&Open" or "Open(&O)" are both displayed as "Open").
+	**/
+	static QString GetDisplayName(const QAction* action);
+
   private:
 	const QAction* checkConflict(const QKeySequence& sequence) const;
 	void           handleDoubleClick(QTableWidgetItem* item);

@@ -82,8 +82,15 @@ class LasExtraScalarField
   public:
 	LasExtraScalarField() = default;
 
-	friend QDataStream& operator>>(QDataStream& dataStream, LasExtraScalarField& extraScalarField);
+	/// Writes the extra field descriptor to a data stream, as it would be stored in an "Extra Bytes" VLR or EVLR
+	void toDataStream(QDataStream& dataStream) const;
+	/// Writes the extra field descriptor to a data stream, as it would be stored in an "Extra Bytes" VLR or EVLR
+	void fromDataStream(QDataStream& dataStream);
+
+	/// Saves the Extra Scalar Fields to a QDataStream (to QVariant/meta-data)
 	friend QDataStream& operator<<(QDataStream& dataStream, const LasExtraScalarField& extraScalarField);
+	/// Loads the Extra Scalar Fields from a QDataStream (to QVariant/meta-data)
+	friend QDataStream& operator>>(QDataStream& dataStream, LasExtraScalarField& extraScalarField);
 
   public:
 	/// Size of the description of a single extra field, as stored in an "Extra Bytes" VLR

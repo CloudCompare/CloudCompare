@@ -74,7 +74,7 @@ LasSaver::LasSaver(ccPointCloud& cloud, Parameters parameters)
 		QDataStream stream(&m_extraBytesEvlr, QIODevice::WriteOnly);
 		for (const LasExtraScalarField& field : parameters.extraFields)
 		{
-			stream << field;
+			field.toDataStream(stream);
 		}
 	}
 	else if (totalExtraByteSize > 0)

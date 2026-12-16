@@ -320,7 +320,7 @@ MainWindow::MainWindow()
 		populateActionList();
 		// Alphabetical sort
 		std::sort(m_actions.begin(), m_actions.end(), [](const QAction* a, const QAction* b)
-		          { return a->text() < b->text(); });
+		          { return ccShortcutDialog::GetDisplayName(a) < ccShortcutDialog::GetDisplayName(b); });
 
 		m_shortcutDlg = new ccShortcutDialog(m_actions, this);
 		m_shortcutDlg->restoreShortcutsFromQSettings();

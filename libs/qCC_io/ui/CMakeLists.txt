@@ -1,7 +1,7 @@
 
 target_sources( ${PROJECT_NAME}
 	PRIVATE
-	    ${CMAKE_CURRENT_LIST_DIR}/saveSHPFileDlg.ui
+		${CMAKE_CURRENT_LIST_DIR}/saveSHPFileDlg.ui
 		${CMAKE_CURRENT_LIST_DIR}/saveAsciiFileDlg.ui
 		${CMAKE_CURRENT_LIST_DIR}/openPlyFileDlg.ui
 		${CMAKE_CURRENT_LIST_DIR}/openAsciiFileDlg.ui

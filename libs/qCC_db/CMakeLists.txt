@@ -9,7 +9,7 @@ add_subdirectory( extern/CCCoreLib EXCLUDE_FROM_ALL )
 
 target_link_libraries( ${PROJECT_NAME}
 	PUBLIC
-    	CCCoreLib
+		CCCoreLib
 		Qt6::Widgets
 		Qt6::OpenGL
 		CC_FBO_LIB

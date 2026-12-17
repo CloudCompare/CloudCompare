@@ -64,7 +64,7 @@ endif()
 
 target_link_libraries( ${PROJECT_NAME}
 	PRIVATE
-    	CCAppCommon
+		CCAppCommon
 )
 
 # Add custom preprocessor definitions
@@ -114,7 +114,7 @@ if( WIN32 ) # For Linux it's already installed in by qCC
 endif()
 
 # Install plugins & shaders in the correct folder for each platform
-if( CC_MACOS_BUNDLE )	
+if( CC_MACOS_BUNDLE )
 	InstallPlugins(
 		TYPES "gl;io"
 		DEST_PATH "${CCVIEWER_MAC_PLUGIN_DIR}"

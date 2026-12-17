@@ -14,7 +14,7 @@ if ( NOT CORK_INCLUDE_DIR )
 else()
 	target_include_directories( ${PROJECT_NAME}
 		PRIVATE
-		    ${CORK_INCLUDE_DIR}
+			${CORK_INCLUDE_DIR}
 	)
 endif()
 
@@ -29,7 +29,7 @@ if ( NOT MPIR_INCLUDE_DIR )
 else()
 	target_include_directories( ${PROJECT_NAME}
 		PRIVATE
-		    ${MPIR_INCLUDE_DIR}
+			${MPIR_INCLUDE_DIR}
 	)
 endif()
 

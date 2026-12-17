@@ -17,13 +17,14 @@
 // #                                                                        #
 // ##########################################################################
 
-// Qt
-#include <QFileInfo>
-#include <QString>
 // qCC_db
 #include <ccPointCloud.h>
+
 // LASzip
 #include <laszip/laszip_api.h>
+
+// Qt
+#include <QString>
 
 struct LasWaveformLoader
 {

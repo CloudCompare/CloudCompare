@@ -1,7 +1,9 @@
-#include "LasScalarField.h"
+#include "../include/LasScalarField.h"
 
-#include "LasDetails.h"
+// Local
+#include "../include/LasDetails.h"
 
+// System
 #include <stdexcept>
 
 static constexpr bool IsPointFormatExtended(unsigned pointFormat)

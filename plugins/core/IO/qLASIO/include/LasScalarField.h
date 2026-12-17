@@ -19,6 +19,7 @@
 
 // CCCoreLib
 #include <CCTypes.h>
+
 // qCC_db
 #include <ccScalarField.h>
 

@@ -18,13 +18,14 @@
 // #                                                                        #
 // ##########################################################################
 
+// Local
 #include "CopcVlrs.h"
 #include "LasDetails.h"
 
-// Qt
-#include <QFile>
+// CCCoreLib
+#include <CCGeom.h>
 
-// Laszip
+// LASzip
 #include <laszip/laszip_api.h>
 
 // System
@@ -33,10 +34,6 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-
-// CCCoreLib
-#include <CCGeom.h>
-#include <ccLog.h>
 
 using namespace LasDetails;
 

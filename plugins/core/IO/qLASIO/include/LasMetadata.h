@@ -17,17 +17,18 @@
 // #                                                                        #
 // ##########################################################################
 
-struct laszip_header;
-class ccPointCloud;
-
+// Local
 #include "LasDetails.h"
 #include "LasExtraScalarField.h"
 #include "LasVlr.h"
 
 // CCCoreLib
 #include <CCGeom.h>
+
 // LASzip
 #include <laszip/laszip_api.h>
+
+class ccPointCloud;
 
 namespace LasMetadata
 {

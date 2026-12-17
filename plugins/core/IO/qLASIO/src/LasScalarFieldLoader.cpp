@@ -15,12 +15,10 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasScalarFieldLoader.h"
+#include "../include/LasScalarFieldLoader.h"
 
 // qCC_db
 #include <ccScalarField.h>
-// System
-#include <utility>
 
 // TODO take by move
 LasScalarFieldLoader::LasScalarFieldLoader(std::vector<LasScalarField>&      standardScalarFields,

@@ -15,11 +15,15 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasWaveformLoader.h"
+#include "../include/LasWaveformLoader.h"
 
-#include "LasDetails.h"
+// Local
+#include "../include/LasDetails.h"
 
+// Qt
 #include <QDataStream>
+#include <QFile>
+#include <QFileInfo>
 
 static bool ParseWavepacketDescriptorVlr(const laszip_vlr_struct& vlr, WaveformDescriptor& descriptor)
 {

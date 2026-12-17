@@ -15,18 +15,22 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasDetails.h"
+#include "../include/LasDetails.h"
 
-#include "LasScalarField.h"
+// Local
+#include "../include/LasScalarField.h"
 
-// LASzip
-#include <laszip/laszip_api.h>
-// CC
+// qCC_db
 #include <ccLog.h>
 #include <ccPointCloud.h>
 #include <ccScalarField.h>
+
+// LASzip
+#include <laszip/laszip_api.h>
+
 // Qt
 #include <QDataStream>
+
 // System
 #include <cstring>
 

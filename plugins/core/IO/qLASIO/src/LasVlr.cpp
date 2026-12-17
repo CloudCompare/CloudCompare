@@ -15,19 +15,21 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasVlr.h"
+#include "../include/LasVlr.h"
 
-#include "CopcLoader.h"
-#include "LasMetadata.h"
+// Local
+#include "../include/CopcLoader.h"
+
+// qCC_db
+#include <ccPointCloud.h>
 
 // Qt
 #include <QtGlobal>
-// qCC_db
-#include <ccPointCloud.h>
+
 // System
 #include <algorithm>
+#include <cstring>
 #include <limits>
-#include <string.h>
 
 static const quint64 ROBUST_ESF_SERIALIZATION_MARKER = std::numeric_limits<quint64>::max();
 

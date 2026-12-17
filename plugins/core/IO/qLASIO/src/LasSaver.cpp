@@ -1,14 +1,16 @@
-#include "LasSaver.h"
+#include "../include/LasSaver.h"
 
-#include "LasExtraScalarField.h"
-#include "LasMetadata.h"
+// Local
+#include "../include/LasExtraScalarField.h"
+#include "../include/LasMetadata.h"
+
+// qCC_db
+#include <ccPointCloud.h>
 
 // Qt
 #include <QDataStream>
 #include <QDate>
 #include <QFile>
-// qCC_db
-#include <ccPointCloud.h>
 
 constexpr const char* const CC_NORMAL_NAMES[3]{"Nx", "Ny", "Nz"};
 

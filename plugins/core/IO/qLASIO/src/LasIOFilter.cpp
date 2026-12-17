@@ -15,34 +15,37 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasIOFilter.h"
+#include "../include/LasIOFilter.h"
 
-#include "CopcLoader.h"
-#include "LasMetadata.h"
-#include "LasOpenDialog.h"
-#include "LasSaveDialog.h"
-#include "LasSaver.h"
-#include "LasScalarFieldLoader.h"
-#include "LasScalarFieldSaver.h"
-#include "LasVlr.h"
-#include "LasWaveformLoader.h"
-#include "LasWaveformSaver.h"
+// Local
+#include "../include/CopcLoader.h"
+#include "../include/LasMetadata.h"
+#include "../include/LasOpenDialog.h"
+#include "../include/LasSaveDialog.h"
+#include "../include/LasSaver.h"
+#include "../include/LasScalarFieldLoader.h"
+#include "../include/LasScalarFieldSaver.h"
+#include "../include/LasVlr.h"
+#include "../include/LasWaveformLoader.h"
+#include "../include/LasWaveformSaver.h"
 
-// CC
+// CCCoreLib
 #include <CCGeom.h>
 #include <GenericProgressCallback.h>
+
+// qCC_db
 #include <ccColorScalesManager.h>
 #include <ccPointCloud.h>
 #include <ccProgressDialog.h>
 #include <ccScalarField.h>
 
+// LASzip
+#include <laszip/laszip_api.h>
+
 // Qt
 #include <QDate>
 #include <QElapsedTimer>
 #include <QFileInfo>
-
-// LASzip
-#include <laszip/laszip_api.h>
 
 // System
 #include <algorithm>

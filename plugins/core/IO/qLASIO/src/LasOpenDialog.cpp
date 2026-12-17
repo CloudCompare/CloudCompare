@@ -15,10 +15,11 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasOpenDialog.h"
+#include "../include/LasOpenDialog.h"
 
 // qCC_db
 #include <ccFileUtils.h>
+#include <ccLog.h>
 
 // Qt
 #include <QFileDialog>

@@ -16,14 +16,20 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "CopcLoader.h"
+#include "../include/CopcLoader.h"
 
-#include "CopcVlrs.h"
+// Local
+#include "../include/CopcVlrs.h"
 
 // CCCoreLib
 #include <CCGeom.h>
 #include <ParallelSort.h>
+
+// qCC_db
 #include <ccLog.h>
+
+// Qt
+#include <QFile>
 
 // System
 #include <algorithm>

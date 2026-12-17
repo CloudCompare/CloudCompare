@@ -1,7 +1,9 @@
-#include "LasMetadata.h"
+#include "../include/LasMetadata.h"
 
-#include "LasDetails.h"
+// Local
+#include "../include/LasDetails.h"
 
+// qCC_db
 #include <ccPointCloud.h>
 
 namespace LasMetadata

@@ -15,18 +15,20 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasSaveDialog.h"
+#include "../include/LasSaveDialog.h"
 
-#include "LasDetails.h"
-#include "LasExtraScalarFieldCard.h"
+// Local
+#include "../include/LasDetails.h"
+#include "../include/LasExtraScalarFieldCard.h"
 
-// Qt
-#include <QLayoutItem>
-#include <QStringListModel>
 // qCC_db
 #include <ccLog.h>
 #include <ccPointCloud.h>
 #include <ccScalarField.h>
+
+// Qt
+#include <QLayoutItem>
+#include <QStringListModel>
 
 //! Default LAS scale
 static const double DefaultLASScale = 1.0e-3;

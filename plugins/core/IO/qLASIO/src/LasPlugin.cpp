@@ -15,10 +15,11 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasPlugin.h"
+#include "../include/LasPlugin.h"
 
-#include "LasIOFilter.h"
-#include "LasVlr.h"
+// Local
+#include "../include/LasIOFilter.h"
+#include "../include/LasVlr.h"
 
 LasPlugin::LasPlugin(QObject* parent)
     : QObject(parent)

@@ -20,13 +20,15 @@
 #include "LasDetails.h"
 #include "LasExtraScalarField.h"
 #include "LasScalarField.h"
-#include "ui_lassavedialog.h"
 
-// Qt
-#include <QDialog>
+// Ui
+#include <ui_lassavedialog.h>
 
 // CCCoreLib
 #include <CCGeom.h>
+
+// Qt
+#include <QDialog>
 
 class QStringListModel;
 class ccScalarField;

@@ -17,9 +17,14 @@
 // #                                                                        #
 // ##########################################################################
 
+// qCC_io
 #include <FileIOFilter.h>
-#include <QString>
+
+// LASzip
 #include <laszip/laszip_api.h>
+
+// Qt
+#include <QString>
 
 enum class LasTilingDimensions
 {

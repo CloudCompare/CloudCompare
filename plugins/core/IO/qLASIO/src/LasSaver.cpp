@@ -347,7 +347,7 @@ CC_FILE_ERROR LasSaver::appendEVLRsAfterClose()
 
 	// start of the first EVLR (offset 235) and number of EVLRs (offset 243) in the LAS 1.4 header
 	file.seek(235);
-	stream << evlrStart << quint32(1);
+	stream << evlrStart << quint32{1};
 
 	if (stream.status() != QDataStream::Ok)
 	{

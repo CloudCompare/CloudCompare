@@ -104,7 +104,7 @@ namespace LasDetails
 		stream << reserved;
 		stream.writeRawData(hdr.userID, EvlrHeader::USER_ID_SIZE);
 		stream << hdr.recordID;
-		stream << (quint64)hdr.recordLength;
+		stream << static_cast<quint64>(hdr.recordLength);
 		stream.writeRawData(hdr.description, EvlrHeader::DESCRIPTION_SIZE);
 
 		return stream;

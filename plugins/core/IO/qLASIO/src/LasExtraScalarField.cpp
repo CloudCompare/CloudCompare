@@ -324,7 +324,7 @@ LasExtraScalarField::ParseExtraScalarFields(const char* data, size_t size)
 		ebInfo.fromDataStream(dataStream);
 		ebInfo.byteOffset = byteOffset;
 
-		if (ebInfo.type != DataType::Undocumented && ebInfo.type != ebInfo.DataType::Invalid)
+		if (ebInfo.type != DataType::Undocumented && ebInfo.type != LasExtraScalarField::DataType::Invalid)
 		{
 			info.push_back(ebInfo);
 		}

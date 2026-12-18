@@ -103,7 +103,7 @@ namespace copc
 
 		/// Returns the Maximal number of Level (i.e; depth)
 		/// of the current COPC octree.
-		const int32_t maxLevel() const
+		int32_t maxLevel() const
 		{
 			return m_maxLevel;
 		}

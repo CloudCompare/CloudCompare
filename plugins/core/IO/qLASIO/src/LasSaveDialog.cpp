@@ -452,7 +452,7 @@ LasExtraScalarFieldCard* LasSaveDialog::addExtraScalarFieldCard()
 	return card;
 }
 
-void LasSaveDialog::setVersionAndPointFormat(const LasDetails::LasVersion versionAndFmt)
+void LasSaveDialog::setVersionAndPointFormat(LasDetails::LasVersion versionAndFmt)
 {
 	const QString versionStr = QString("1.%1").arg(versionAndFmt.minorVersion);
 

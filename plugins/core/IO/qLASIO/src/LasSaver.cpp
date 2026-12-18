@@ -185,7 +185,7 @@ LasSaver::~LasSaver() noexcept
 	}
 }
 
-CC_FILE_ERROR LasSaver::open(const QString filePath)
+CC_FILE_ERROR LasSaver::open(QString filePath)
 {
 	m_filePath = filePath;
 

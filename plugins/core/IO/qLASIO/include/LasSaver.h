@@ -55,7 +55,7 @@ class LasSaver
 	LasSaver(ccPointCloud& cloud, Parameters parameters);
 	~LasSaver() noexcept;
 
-	CC_FILE_ERROR open(const QString filePath);
+	CC_FILE_ERROR open(QString filePath);
 
 	CC_FILE_ERROR saveNextPoint();
 

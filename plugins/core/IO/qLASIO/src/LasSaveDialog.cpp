@@ -119,9 +119,8 @@ LasSaveDialog::LasSaveDialog(ccPointCloud* cloud, QWidget* parent)
 	customScaleRadioButton->setEnabled(true);
 	customScaleRadioButton->setChecked(false);
 	QDoubleSpinBox* scaleButtons[3]{customScaleXDoubleSpinBox, customScaleYDoubleSpinBox, customScaleZDoubleSpinBox};
-	for (size_t i = 0; i < 3; i++)
+	for (auto* spinBox : scaleButtons)
 	{
-		QDoubleSpinBox* spinBox = scaleButtons[i];
 		spinBox->setDecimals(8);
 		spinBox->setMinimum(1.0e-8);
 		spinBox->setMaximum(100.0);

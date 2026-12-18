@@ -159,20 +159,12 @@ namespace LasDetails
 
 	bool IsLaszipVlr(const laszip_vlr_struct& vlr)
 	{
-		if (strcmp(vlr.user_id, "Laszip encoded") == 0 && vlr.record_id == 22204)
-		{
-			return true;
-		}
-		return false;
+		return strcmp(vlr.user_id, "Laszip encoded") == 0 && vlr.record_id == 22204;
 	}
 
 	bool IsExtraBytesVlr(const laszip_vlr_struct& vlr)
 	{
-		if (strcmp(vlr.user_id, "LASF_Spec") == 0 && vlr.record_id == 4)
-		{
-			return true;
-		}
-		return false;
+		return strcmp(vlr.user_id, "LASF_Spec") == 0 && vlr.record_id == 4;
 	}
 
 	unsigned SizeOfVlrs(const laszip_vlr_struct* vlrs, unsigned numVlrs)

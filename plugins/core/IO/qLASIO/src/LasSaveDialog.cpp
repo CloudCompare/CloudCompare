@@ -30,6 +30,9 @@
 #include <QLayoutItem>
 #include <QStringListModel>
 
+// System
+#include <algorithm>
+
 //! Default LAS scale
 static const double DefaultLASScale = 1.0e-3;
 
@@ -686,18 +689,11 @@ void LasSaveDialog::assignLeftoverScalarFieldsAsExtra()
 	// We use lambda for clarity
 	auto isAssignedToStandardField = [this](const std::string& sfName) -> bool
 	{
-		for (const auto& item : m_scalarFieldMapping)
+		const QString name = QString::fromStdString(sfName);
+		return std::any_of(m_scalarFieldMapping.cbegin(), m_scalarFieldMapping.cend(), [&name](const auto& item)
 		{
-			if (item.second->currentIndex() > 0)
-			{
-				const QString correspondingScalarFieldName = item.second->currentText();
-				if (correspondingScalarFieldName == QString::fromStdString(sfName))
-				{
-					return true;
-				}
-			}
-		}
-		return false;
+			return item.second->currentIndex() > 0 && item.second->currentText() == name;
+		});
 	};
 
 	auto isAssignedAsExtraField = [this](const std::string& sfName)

@@ -93,13 +93,15 @@ static CCVector3d GetGlobalShift(FileIOFilter::LoadParameters& parameters,
 }
 
 LasIOFilter::LasIOFilter()
-    : FileIOFilter({"LAS IO Filter",
-                    3.0f, // priority (same as the old PDAL-based plugin)
-                    QStringList{"las", "laz"},
-                    "las",
-                    QStringList{"LAS file (*.las *.laz *.copc.laz)"},
-                    QStringList{"LAS file (*.las *.laz)"},
-                    Import | Export,})
+    : FileIOFilter({
+          "LAS IO Filter",
+          3.0f, // priority (same as the old PDAL-based plugin)
+          QStringList{"las", "laz"},
+          "las",
+          QStringList{"LAS file (*.las *.laz *.copc.laz)"},
+          QStringList{"LAS file (*.las *.laz)"},
+          Import | Export,
+      })
 {
 	m_openDialog.resetShouldSkipDialog();
 }

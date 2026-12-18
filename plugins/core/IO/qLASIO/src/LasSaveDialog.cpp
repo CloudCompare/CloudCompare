@@ -156,16 +156,18 @@ LasSaveDialog::LasSaveDialog(ccPointCloud* cloud, QWidget* parent)
 		extraScalarFieldsTab->setEnabled(cloudHasScalarFields);
 	}
 
-	QStringList extraFieldsDataTypeNames{"uint8",
-	                                     "uint16",
-	                                     "uint32",
-	                                     "uint64",
-	                                     "int8",
-	                                     "int16",
-	                                     "int32",
-	                                     "int64",
-	                                     "float32",
-	                                     "float64",};
+	QStringList extraFieldsDataTypeNames{
+	    "uint8",
+	    "uint16",
+	    "uint32",
+	    "uint64",
+	    "int8",
+	    "int16",
+	    "int32",
+	    "int64",
+	    "float32",
+	    "float64",
+	};
 	m_extraFieldsDataTypesModel->setStringList(extraFieldsDataTypeNames);
 
 	connect(versionComboBox,
@@ -691,9 +693,7 @@ void LasSaveDialog::assignLeftoverScalarFieldsAsExtra()
 	{
 		const QString name = QString::fromStdString(sfName);
 		return std::any_of(m_scalarFieldMapping.cbegin(), m_scalarFieldMapping.cend(), [&name](const auto& item)
-		{
-			return item.second->currentIndex() > 0 && item.second->currentText() == name;
-		});
+		                   { return item.second->currentIndex() > 0 && item.second->currentText() == name; });
 	};
 
 	auto isAssignedAsExtraField = [this](const std::string& sfName)

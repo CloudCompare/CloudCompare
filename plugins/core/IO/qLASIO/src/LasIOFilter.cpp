@@ -813,7 +813,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 
 	// Uniformize the optimal scale to make it less disturbing to some lastools users ;)
 	{
-		double maxScale = std::max(optimalScale.x, std::max(optimalScale.y, optimalScale.z));
+		double maxScale = std::max({optimalScale.x, optimalScale.y, optimalScale.z});
 		double n        = ceil(log10(maxScale)); // ceil because n should be negative
 		maxScale        = pow(10.0, n);
 		optimalScale.x = optimalScale.y = optimalScale.z = maxScale;

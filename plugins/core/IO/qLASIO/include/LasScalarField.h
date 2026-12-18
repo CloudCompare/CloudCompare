@@ -82,7 +82,7 @@ struct LasScalarField
 
 		static Range ForBitCount(uint8_t numBits)
 		{
-			return Range(0, ((1 << static_cast<uint32_t>(numBits)) - 1));
+			return {0, ((1 << static_cast<uint32_t>(numBits)) - 1)};
 		}
 
 		ScalarType min = 0;

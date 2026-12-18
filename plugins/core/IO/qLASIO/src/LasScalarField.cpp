@@ -203,9 +203,9 @@ LasScalarField::Range LasScalarField::ValueRange(LasScalarField::Id id)
 	case PointSourceId:
 		return Range::ForType<uint16_t>();
 	case GpsTime:
-		return Range(std::numeric_limits<ScalarType>::lowest(), std::numeric_limits<ScalarType>::max());
+		return {std::numeric_limits<ScalarType>::lowest(), std::numeric_limits<ScalarType>::max()};
 	case ExtendedScanAngle:
-		return Range(-30'000.0, 30'000.0);
+		return {-30'000.0, 30'000.0};
 	case ExtendedScannerChannel:
 		return Range::ForBitCount(2);
 	case OverlapFlag:

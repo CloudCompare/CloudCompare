@@ -55,7 +55,7 @@ struct LasScalarField
 		ExtendedClassification,
 		ExtendedReturnNumber,
 		ExtendedNumberOfReturns,
-		NearInfrared
+		NearInfrared,
 	};
 
 	/// Represents an inclusive range of value from a minimum to a maximum.

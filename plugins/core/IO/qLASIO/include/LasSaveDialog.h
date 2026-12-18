@@ -65,7 +65,7 @@ class LasSaveDialog : public QDialog
 		ORIGN_LAS_OFFSET,
 		MIN_BB_CORNER,
 		BB_CENTER,
-		CUSTOM_LAS_OFFSET
+		CUSTOM_LAS_OFFSET,
 	};
 
 	/// Sets the available offsets

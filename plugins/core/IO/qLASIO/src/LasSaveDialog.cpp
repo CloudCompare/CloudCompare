@@ -162,7 +162,7 @@ LasSaveDialog::LasSaveDialog(ccPointCloud* cloud, QWidget* parent)
 	                                     "int32",
 	                                     "int64",
 	                                     "float32",
-	                                     "float64"};
+	                                     "float64",};
 	m_extraFieldsDataTypesModel->setStringList(extraFieldsDataTypeNames);
 
 	connect(versionComboBox,

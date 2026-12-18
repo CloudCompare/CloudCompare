@@ -69,14 +69,14 @@ class LasExtraScalarField
 		i64,
 		f32,
 		f64,
-		Invalid
+		Invalid,
 	};
 
 	enum Kind
 	{
 		Signed,
 		Unsigned,
-		Floating
+		Floating,
 	};
 
   public:

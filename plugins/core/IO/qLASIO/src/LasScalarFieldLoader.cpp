@@ -381,7 +381,7 @@ void LasScalarFieldLoader::handleOptionsFor(const LasExtraScalarField& extraFiel
 
 		if (extraField.scaleIsRelevant())
 		{
-			double scaledValue     = (inputValues[dimIndex] * extraField.scales[dimIndex]) + (extraField.offsets[dimIndex]);
+			double scaledValue     = (inputValues[dimIndex] * extraField.scales[dimIndex]) + extraField.offsets[dimIndex];
 			outputValues[dimIndex] = static_cast<ScalarType>(scaledValue);
 		}
 		else

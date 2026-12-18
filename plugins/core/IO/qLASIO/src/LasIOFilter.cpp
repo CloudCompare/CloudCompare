@@ -99,7 +99,7 @@ LasIOFilter::LasIOFilter()
                     "las",
                     QStringList{"LAS file (*.las *.laz *.copc.laz)"},
                     QStringList{"LAS file (*.las *.laz)"},
-                    Import | Export})
+                    Import | Export,})
 {
 	m_openDialog.resetShouldSkipDialog();
 }

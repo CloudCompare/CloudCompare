@@ -70,7 +70,7 @@ class LasOpenDialog : public QDialog
 	void displayCopcTab(bool visibilityState);
 
 	/// set informations to fill the copc tab
-	void setCopcInformations(const std::vector<uint64_t>& level_point_count, const LasDetails::UnscaledExtent& copcBB);
+	void setCopcInformations(const std::vector<uint64_t>& pointCountPerLevel, const LasDetails::UnscaledExtent& copcBB);
 
 	/// Returns the array of extra scalar fields to be used as normals
 	std::array<LasExtraScalarField, 3> getExtraFieldsToBeLoadedAsNormals(const std::vector<LasExtraScalarField>& extraScalarFields) const;
@@ -132,7 +132,7 @@ class LasOpenDialog : public QDialog
 	void checkExtentConsistency(double);
 
 	/// Hides or un-hides the checkboxes that corresponds to the flag fields
-	void onDecomposeClassificationToggled(bool state);
+	void onDecomposeClassificationToggled(bool checked);
 
   private:
 	bool m_shouldSkipDialog{false};

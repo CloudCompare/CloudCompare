@@ -880,7 +880,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 			bool               found  = false;
 			for (auto& el : params.standardFields)
 			{
-				if (sfName.compare(el.name()) == 0)
+				if (sfName == el.name())
 				{
 					found = true;
 					break;
@@ -890,7 +890,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 			{
 				for (auto& el : params.extraFields)
 				{
-					if (sfName.compare(el.scalarFields[0]->getName()) == 0)
+					if (sfName == el.scalarFields[0]->getName())
 					{
 						found = true;
 						break;

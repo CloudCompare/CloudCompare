@@ -317,7 +317,7 @@ CC_FILE_ERROR LasIOFilter::loadFile(const QString&  fileName,
 	std::unique_ptr<CCCoreLib::NormalizedProgress> normProgress;
 	if (parameters.parentWidget)
 	{
-		normProgress.reset(new CCCoreLib::NormalizedProgress(&progressDialog, pointCount));
+		normProgress = std::make_unique<CCCoreLib::NormalizedProgress>(&progressDialog, pointCount);
 		progressDialog.start();
 	}
 
@@ -965,7 +965,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 	std::unique_ptr<CCCoreLib::NormalizedProgress> normProgress;
 	if (parameters.parentWidget)
 	{
-		normProgress.reset(new CCCoreLib::NormalizedProgress(&progressDialog, pointCloud->size()));
+		normProgress = std::make_unique<CCCoreLib::NormalizedProgress>(&progressDialog, pointCloud->size());
 		progressDialog.start();
 	}
 

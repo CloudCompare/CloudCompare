@@ -214,7 +214,7 @@ namespace copc
 		m_chunkIntervalsHierarchy.reserve(entries.size());
 		std::for_each(std::cbegin(entries), std::cend(entries), [&starting_point, this](const Entry& entry)
 		              {
-			m_chunkIntervalsHierarchy.emplace(std::make_pair(entry.key, ChunkInterval(starting_point, static_cast<uint64_t>(entry.point_count))));
+			m_chunkIntervalsHierarchy.emplace(entry.key, ChunkInterval(starting_point, static_cast<uint64_t>(entry.point_count)));
 			starting_point += entry.point_count; });
 	}
 

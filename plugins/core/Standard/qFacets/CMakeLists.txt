@@ -9,7 +9,7 @@ if( PLUGIN_STANDARD_QFACETS )
 
 	AddPlugin( NAME ${PROJECT_NAME} )
 	target_compile_definitions( ${PROJECT_NAME} PRIVATE QT_NO_KEYWORDS )
-		
+
 	add_subdirectory( include )
 	add_subdirectory( src )
 	add_subdirectory( ui )

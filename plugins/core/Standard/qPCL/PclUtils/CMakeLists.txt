@@ -9,7 +9,7 @@ add_subdirectory( utils )
 
 target_include_directories( ${PROJECT_NAME}
 	PUBLIC
-	    ${PCL_INCLUDE_DIRS}
+		${PCL_INCLUDE_DIRS}
 )
 
 if( CMAKE_VERSION VERSION_LESS 3.13 )
@@ -17,7 +17,7 @@ if( CMAKE_VERSION VERSION_LESS 3.13 )
 else()
 	target_link_directories( ${PROJECT_NAME}
 		PUBLIC
-		    ${PCL_LIBRARY_DIRS}
+			${PCL_LIBRARY_DIRS}
 	)
 endif()
 
@@ -34,10 +34,10 @@ if( NOT WIN32 )
 		target_link_libraries( ${PROJECT_NAME} OpenMP::OpenMP_CXX )
 	endif()
 else()
-	
+
 	# you'll need to point to pkg-config exectuable and make CMAKE_PREFIX_PATH point to the lz4 'installed' folder
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(LZ4 REQUIRED liblz4)
-    include_directories(${LZ4_INCLUDE_DIRS})
+	find_package(PkgConfig REQUIRED)
+	pkg_check_modules(LZ4 REQUIRED liblz4)
+	include_directories(${LZ4_INCLUDE_DIRS})
 
 endif()

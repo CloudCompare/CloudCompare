@@ -6,10 +6,10 @@ if( PLUGIN_STANDARD_QSRA )
 	if( NOT OPTION_USE_DXF_LIB )
 		message( WARNING "qSRA plugin works best with dxflib support! (enable OPTION_USE_DXF_LIB)" )
 	endif()
-	
+
 	project( QSRA_PLUGIN )
 
-    AddPlugin( NAME ${PROJECT_NAME} )
+	AddPlugin( NAME ${PROJECT_NAME} )
 
 	add_subdirectory( include )
 	add_subdirectory( src )

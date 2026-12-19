@@ -7,9 +7,9 @@ if( WIN32 )
 	if( CCCORELIB_USE_TBB )
 		InstallFiles( FILES ${TBB_LIBRARY_RELEASE} )
 	endif()
-	
+
 	if( CCCORELIB_USE_CGAL )
-	
+
 		if( NOT CMAKE_CONFIGURATION_TYPES )
 			list(GET GMP_LIBRARIES 0 FIRST_GMP_LIB_FILE)
 		else()
@@ -22,7 +22,7 @@ if( WIN32 )
 		foreach( dest ${INSTALL_DESTINATIONS} )
 			copy_files( "${GMP_DLL_FILES}" ${dest} 1 ) # Mind the quotes!
 		endforeach()
-	
+
 		InstallFiles( FILES ${GMP_DLL_FILES} )
 		#InstallFiles( FILES ${MPFR_LIBRARIES} )
 	endif()

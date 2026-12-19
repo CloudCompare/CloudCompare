@@ -134,8 +134,8 @@ else( UNIX )
 endif()
 
 # Put together our Application bundle on macOS
-if( CC_MACOS_BUNDLE )    
-    add_subdirectory( Mac )
+if( CC_MACOS_BUNDLE )
+	add_subdirectory( Mac )
 endif()
 
 # Testing
@@ -152,7 +152,7 @@ file( COPY ${CC_FBO_LIB_SOURCE_DIR}/shaders DESTINATION "${CMAKE_BINARY_DIR}" )
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/shaders DESTINATION "${CMAKE_BINARY_DIR}" )
 
 # Export common shader files to all install destinations
-if( CC_MACOS_BUNDLE )	
+if( CC_MACOS_BUNDLE )
 	install( FILES ${CC_FBO_LIB_SOURCE_DIR}/shaders/Bilateral/bilateral.frag DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders/Bilateral )
 	install( FILES ${CC_FBO_LIB_SOURCE_DIR}/shaders/Bilateral/bilateral.vert DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders/Bilateral )
 	install( FILES ${CMAKE_CURRENT_SOURCE_DIR}/shaders/ColorRamp/color_ramp.frag DESTINATION ${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders/ColorRamp )
@@ -177,7 +177,7 @@ else()
 endif()
 
 # Install plugins and shaders in the correct folder for each platform
-if( CC_MACOS_BUNDLE )	
+if( CC_MACOS_BUNDLE )
 	InstallPlugins(
 		DEST_PATH "${CLOUDCOMPARE_MAC_PLUGIN_DIR}"
 		SHADER_DEST_PATH "${CLOUDCOMPARE_MAC_BASE_DIR}/Contents/Shaders"

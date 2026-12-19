@@ -10,6 +10,7 @@ add_subdirectory( ui )
 
 option( OPTION_USE_DXF_LIB "Build with Ribbonsoft's DXF Lib (AutoCAD DXF files support)" ON )
 option( OPTION_USE_SYSTEM_DXF_LIB "Use an installed dxflib (CMake package) instead of the bundled copy" OFF )
+
 if( ${OPTION_USE_DXF_LIB} )
 	if( ${OPTION_USE_SYSTEM_DXF_LIB} )
 		# the installed dxflib must have the file name overloads of the bundled copy

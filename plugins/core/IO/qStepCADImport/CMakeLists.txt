@@ -36,7 +36,7 @@ if ( PLUGIN_IO_QSTEP )
 		set( OC_LIBRARIES TKSTEP TKSTEPBase TKSTEPAttr TKSTEP209 TKShHealing TKTopAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel TKXSBase TKGeomAlgo TKMesh )
 	endif()
 
-  target_link_directories( ${PROJECT_NAME} PRIVATE ${OPENCASCADE_LIB_DIR} )
+	target_link_directories( ${PROJECT_NAME} PRIVATE ${OPENCASCADE_LIB_DIR} )
 	target_link_libraries( ${PROJECT_NAME} ${OC_LIBRARIES} )
 
 	if( WIN32 )
@@ -47,7 +47,7 @@ if ( PLUGIN_IO_QSTEP )
 			message( FATAL_ERROR "TBB DLL dir not specified (OPENCASCADE_TBB_DLL_DIR)" )
 		endif()
 		# if ( MSVC_VERSION GREATER_EQUAL 1900 ) # Visual Studio 2017
-			# target_compile_definitions( ${PROJECT_NAME} PRIVATE WIN32_LEAN_AND_MEAN )
+		# target_compile_definitions( ${PROJECT_NAME} PRIVATE WIN32_LEAN_AND_MEAN )
 		# endif()
 
 		set( OC_DLLS )

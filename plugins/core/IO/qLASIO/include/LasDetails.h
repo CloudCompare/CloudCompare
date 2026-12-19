@@ -37,7 +37,7 @@ class QDataStream;
 
 struct laszip_header;
 struct laszip_vlr;
-typedef laszip_vlr laszip_vlr_struct;
+using laszip_vlr_struct = laszip_vlr;
 
 constexpr size_t LAS_VLR_HEADER_SIZE = 54;
 constexpr double SCAN_ANGLE_SCALE    = 0.006;

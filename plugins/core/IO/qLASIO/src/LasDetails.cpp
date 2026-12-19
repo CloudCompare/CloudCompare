@@ -15,18 +15,22 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasDetails.h"
+#include "../include/LasDetails.h"
 
-#include "LasScalarField.h"
+// Local
+#include "../include/LasScalarField.h"
 
-// LASzip
-#include <laszip/laszip_api.h>
-// CC
+// qCC_db
 #include <ccLog.h>
 #include <ccPointCloud.h>
 #include <ccScalarField.h>
+
+// LASzip
+#include <laszip/laszip_api.h>
+
 // Qt
 #include <QDataStream>
+
 // System
 #include <cstring>
 
@@ -100,7 +104,7 @@ namespace LasDetails
 		stream << reserved;
 		stream.writeRawData(hdr.userID, EvlrHeader::USER_ID_SIZE);
 		stream << hdr.recordID;
-		stream << (quint64)hdr.recordLength;
+		stream << static_cast<quint64>(hdr.recordLength);
 		stream.writeRawData(hdr.description, EvlrHeader::DESCRIPTION_SIZE);
 
 		return stream;
@@ -155,20 +159,12 @@ namespace LasDetails
 
 	bool IsLaszipVlr(const laszip_vlr_struct& vlr)
 	{
-		if (strcmp(vlr.user_id, "Laszip encoded") == 0 && vlr.record_id == 22204)
-		{
-			return true;
-		}
-		return false;
+		return strcmp(vlr.user_id, "Laszip encoded") == 0 && vlr.record_id == 22204;
 	}
 
 	bool IsExtraBytesVlr(const laszip_vlr_struct& vlr)
 	{
-		if (strcmp(vlr.user_id, "LASF_Spec") == 0 && vlr.record_id == 4)
-		{
-			return true;
-		}
-		return false;
+		return strcmp(vlr.user_id, "LASF_Spec") == 0 && vlr.record_id == 4;
 	}
 
 	unsigned SizeOfVlrs(const laszip_vlr_struct* vlrs, unsigned numVlrs)

@@ -15,10 +15,11 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasOpenDialog.h"
+#include "../include/LasOpenDialog.h"
 
 // qCC_db
 #include <ccFileUtils.h>
+#include <ccLog.h>
 
 // Qt
 #include <QFileDialog>
@@ -34,7 +35,7 @@ constexpr int COPC_TAB_INDEX   = 2;
 
 static QListWidgetItem* CreateItem(const char* name, bool checked = true)
 {
-	auto item = new QListWidgetItem(name);
+	auto* item = new QListWidgetItem(name);
 	item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
 	item->setCheckState(checked ? Qt::Checked : Qt::Unchecked);
 	return item;
@@ -106,9 +107,9 @@ LasOpenDialog::LasOpenDialog(QWidget* parent)
 	{
 	}
 	const auto extentSpinBoxes = copcExtentGroupBox->findChildren<QDoubleSpinBox*>();
-	for (auto extentSpinBox : extentSpinBoxes)
+	for (auto* extentSpinBox : extentSpinBoxes)
 	{
-		connect(extentSpinBox, (void(QDoubleSpinBox::*)(double))(&QDoubleSpinBox::valueChanged), this, &LasOpenDialog::checkExtentConsistency);
+		connect(extentSpinBox, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &LasOpenDialog::checkExtentConsistency);
 	}
 	// reload the last tiling output path
 	{
@@ -174,7 +175,7 @@ void LasOpenDialog::setAvailableScalarFields(const std::vector<LasScalarField>& 
 	{
 		for (int i = 0; i < availableScalarFields->count(); ++i)
 		{
-			auto item                          = availableScalarFields->item(i);
+			auto* item                         = availableScalarFields->item(i);
 			previousScalarFields[item->text()] = (item->checkState() == Qt::Checked);
 		}
 	}

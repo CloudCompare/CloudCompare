@@ -15,18 +15,23 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasSaveDialog.h"
+#include "../include/LasSaveDialog.h"
 
-#include "LasDetails.h"
-#include "LasExtraScalarFieldCard.h"
+// Local
+#include "../include/LasDetails.h"
+#include "../include/LasExtraScalarFieldCard.h"
 
-// Qt
-#include <QLayoutItem>
-#include <QStringListModel>
 // qCC_db
 #include <ccLog.h>
 #include <ccPointCloud.h>
 #include <ccScalarField.h>
+
+// Qt
+#include <QLayoutItem>
+#include <QStringListModel>
+
+// System
+#include <algorithm>
 
 //! Default LAS scale
 static const double DefaultLASScale = 1.0e-3;
@@ -117,9 +122,8 @@ LasSaveDialog::LasSaveDialog(ccPointCloud* cloud, QWidget* parent)
 	customScaleRadioButton->setEnabled(true);
 	customScaleRadioButton->setChecked(false);
 	QDoubleSpinBox* scaleButtons[3]{customScaleXDoubleSpinBox, customScaleYDoubleSpinBox, customScaleZDoubleSpinBox};
-	for (size_t i = 0; i < 3; i++)
+	for (auto* spinBox : scaleButtons)
 	{
-		QDoubleSpinBox* spinBox = scaleButtons[i];
 		spinBox->setDecimals(8);
 		spinBox->setMinimum(1.0e-8);
 		spinBox->setMaximum(100.0);
@@ -152,16 +156,18 @@ LasSaveDialog::LasSaveDialog(ccPointCloud* cloud, QWidget* parent)
 		extraScalarFieldsTab->setEnabled(cloudHasScalarFields);
 	}
 
-	QStringList extraFieldsDataTypeNames{"uint8",
-	                                     "uint16",
-	                                     "uint32",
-	                                     "uint64",
-	                                     "int8",
-	                                     "int16",
-	                                     "int32",
-	                                     "int64",
-	                                     "float32",
-	                                     "float64"};
+	QStringList extraFieldsDataTypeNames{
+	    "uint8",
+	    "uint16",
+	    "uint32",
+	    "uint64",
+	    "int8",
+	    "int16",
+	    "int32",
+	    "int64",
+	    "float32",
+	    "float64",
+	};
 	m_extraFieldsDataTypesModel->setStringList(extraFieldsDataTypeNames);
 
 	connect(versionComboBox,
@@ -451,7 +457,7 @@ LasExtraScalarFieldCard* LasSaveDialog::addExtraScalarFieldCard()
 	return card;
 }
 
-void LasSaveDialog::setVersionAndPointFormat(const LasDetails::LasVersion versionAndFmt)
+void LasSaveDialog::setVersionAndPointFormat(LasDetails::LasVersion versionAndFmt)
 {
 	const QString versionStr = QString("1.%1").arg(versionAndFmt.minorVersion);
 
@@ -685,18 +691,9 @@ void LasSaveDialog::assignLeftoverScalarFieldsAsExtra()
 	// We use lambda for clarity
 	auto isAssignedToStandardField = [this](const std::string& sfName) -> bool
 	{
-		for (const auto& item : m_scalarFieldMapping)
-		{
-			if (item.second->currentIndex() > 0)
-			{
-				const QString correspondingScalarFieldName = item.second->currentText();
-				if (correspondingScalarFieldName == QString::fromStdString(sfName))
-				{
-					return true;
-				}
-			}
-		}
-		return false;
+		const QString name = QString::fromStdString(sfName);
+		return std::any_of(m_scalarFieldMapping.cbegin(), m_scalarFieldMapping.cend(), [&name](const auto& item)
+		                   { return item.second->currentIndex() > 0 && item.second->currentText() == name; });
 	};
 
 	auto isAssignedAsExtraField = [this](const std::string& sfName)

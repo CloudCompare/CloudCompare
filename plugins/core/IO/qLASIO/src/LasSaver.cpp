@@ -1,14 +1,16 @@
-#include "LasSaver.h"
+#include "../include/LasSaver.h"
 
-#include "LasExtraScalarField.h"
-#include "LasMetadata.h"
+// Local
+#include "../include/LasExtraScalarField.h"
+#include "../include/LasMetadata.h"
+
+// qCC_db
+#include <ccPointCloud.h>
 
 // Qt
 #include <QDataStream>
 #include <QDate>
 #include <QFile>
-// qCC_db
-#include <ccPointCloud.h>
 
 constexpr const char* const CC_NORMAL_NAMES[3]{"Nx", "Ny", "Nz"};
 
@@ -183,7 +185,7 @@ LasSaver::~LasSaver() noexcept
 	}
 }
 
-CC_FILE_ERROR LasSaver::open(const QString filePath)
+CC_FILE_ERROR LasSaver::open(QString filePath)
 {
 	m_filePath = filePath;
 
@@ -345,7 +347,7 @@ CC_FILE_ERROR LasSaver::appendEVLRsAfterClose()
 
 	// start of the first EVLR (offset 235) and number of EVLRs (offset 243) in the LAS 1.4 header
 	file.seek(235);
-	stream << evlrStart << quint32(1);
+	stream << evlrStart << quint32{1};
 
 	if (stream.status() != QDataStream::Ok)
 	{

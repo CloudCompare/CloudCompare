@@ -15,12 +15,17 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasScalarFieldSaver.h"
+#include "../include/LasScalarFieldSaver.h"
 
+// qCC_db
 #include <ccScalarField.h>
+
+// LASzip
+#include <laszip/laszip_api.h>
+
+// System
 #include <cmath>
 #include <cstring>
-#include <laszip/laszip_api.h>
 
 LasScalarFieldSaver::LasScalarFieldSaver(std::vector<LasScalarField>&&      standardFields,
                                          std::vector<LasExtraScalarField>&& extraFields)

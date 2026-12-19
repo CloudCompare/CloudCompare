@@ -32,7 +32,7 @@ class ccPointCloud;
 
 struct laszip_header;
 struct laszip_vlr;
-typedef laszip_vlr laszip_vlr_struct;
+using laszip_vlr_struct = laszip_vlr;
 
 /// This serves the same purpose as LasScalarField but for extra bytes
 class LasExtraScalarField
@@ -69,14 +69,14 @@ class LasExtraScalarField
 		i64,
 		f32,
 		f64,
-		Invalid
+		Invalid,
 	};
 
 	enum Kind
 	{
 		Signed,
 		Unsigned,
-		Floating
+		Floating,
 	};
 
   public:

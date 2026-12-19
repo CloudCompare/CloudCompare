@@ -15,19 +15,21 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasVlr.h"
+#include "../include/LasVlr.h"
 
-#include "CopcLoader.h"
-#include "LasMetadata.h"
+// Local
+#include "../include/CopcLoader.h"
+
+// qCC_db
+#include <ccPointCloud.h>
 
 // Qt
 #include <QtGlobal>
-// qCC_db
-#include <ccPointCloud.h>
+
 // System
 #include <algorithm>
+#include <cstring>
 #include <limits>
-#include <string.h>
 
 static const quint64 ROBUST_ESF_SERIALIZATION_MARKER = std::numeric_limits<quint64>::max();
 
@@ -41,7 +43,7 @@ QDataStream& operator<<(QDataStream& arch, const LasVlr& object)
 		arch << v.record_id;
 		arch << v.record_length_after_header;
 		arch.writeRawData(v.description, 32 * sizeof(laszip_CHAR));
-		arch.writeRawData((const char*)v.data, v.record_length_after_header);
+		arch.writeRawData(reinterpret_cast<const char*>(v.data), v.record_length_after_header);
 	}
 
 	arch << ROBUST_ESF_SERIALIZATION_MARKER;
@@ -63,13 +65,13 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 	{
 		laszip_vlr_struct v;
 		arch >> v.reserved;
-		arch.readRawData((char*)v.user_id, 16 * sizeof(laszip_CHAR));
+		arch.readRawData(reinterpret_cast<char*>(v.user_id), 16 * sizeof(laszip_CHAR));
 		arch >> v.record_id;
 		arch >> v.record_length_after_header;
-		arch.readRawData((char*)v.description, 32 * sizeof(laszip_CHAR));
+		arch.readRawData(reinterpret_cast<char*>(v.description), 32 * sizeof(laszip_CHAR));
 		{
 			v.data = new laszip_U8[v.record_length_after_header]; // released by ~LasVlr
-			arch.readRawData((char*)v.data, v.record_length_after_header);
+			arch.readRawData(reinterpret_cast<char*>(v.data), v.record_length_after_header);
 		}
 		object.vlrs.push_back(v);
 	}

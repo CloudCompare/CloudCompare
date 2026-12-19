@@ -15,34 +15,37 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasIOFilter.h"
+#include "../include/LasIOFilter.h"
 
-#include "CopcLoader.h"
-#include "LasMetadata.h"
-#include "LasOpenDialog.h"
-#include "LasSaveDialog.h"
-#include "LasSaver.h"
-#include "LasScalarFieldLoader.h"
-#include "LasScalarFieldSaver.h"
-#include "LasVlr.h"
-#include "LasWaveformLoader.h"
-#include "LasWaveformSaver.h"
+// Local
+#include "../include/CopcLoader.h"
+#include "../include/LasMetadata.h"
+#include "../include/LasOpenDialog.h"
+#include "../include/LasSaveDialog.h"
+#include "../include/LasSaver.h"
+#include "../include/LasScalarFieldLoader.h"
+#include "../include/LasScalarFieldSaver.h"
+#include "../include/LasVlr.h"
+#include "../include/LasWaveformLoader.h"
+#include "../include/LasWaveformSaver.h"
 
-// CC
+// CCCoreLib
 #include <CCGeom.h>
 #include <GenericProgressCallback.h>
+
+// qCC_db
 #include <ccColorScalesManager.h>
 #include <ccPointCloud.h>
 #include <ccProgressDialog.h>
 #include <ccScalarField.h>
 
+// LASzip
+#include <laszip/laszip_api.h>
+
 // Qt
 #include <QDate>
 #include <QElapsedTimer>
 #include <QFileInfo>
-
-// LASzip
-#include <laszip/laszip_api.h>
 
 // System
 #include <algorithm>
@@ -90,13 +93,15 @@ static CCVector3d GetGlobalShift(FileIOFilter::LoadParameters& parameters,
 }
 
 LasIOFilter::LasIOFilter()
-    : FileIOFilter({"LAS IO Filter",
-                    3.0f, // priority (same as the old PDAL-based plugin)
-                    QStringList{"las", "laz"},
-                    "las",
-                    QStringList{"LAS file (*.las *.laz *.copc.laz)"},
-                    QStringList{"LAS file (*.las *.laz)"},
-                    Import | Export})
+    : FileIOFilter({
+          "LAS IO Filter",
+          3.0f, // priority (same as the old PDAL-based plugin)
+          QStringList{"las", "laz"},
+          "las",
+          QStringList{"LAS file (*.las *.laz *.copc.laz)"},
+          QStringList{"LAS file (*.las *.laz)"},
+          Import | Export,
+      })
 {
 	m_openDialog.resetShouldSkipDialog();
 }
@@ -314,7 +319,7 @@ CC_FILE_ERROR LasIOFilter::loadFile(const QString&  fileName,
 	std::unique_ptr<CCCoreLib::NormalizedProgress> normProgress;
 	if (parameters.parentWidget)
 	{
-		normProgress.reset(new CCCoreLib::NormalizedProgress(&progressDialog, pointCount));
+		normProgress = std::make_unique<CCCoreLib::NormalizedProgress>(&progressDialog, pointCount);
 		progressDialog.start();
 	}
 
@@ -810,7 +815,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 
 	// Uniformize the optimal scale to make it less disturbing to some lastools users ;)
 	{
-		double maxScale = std::max(optimalScale.x, std::max(optimalScale.y, optimalScale.z));
+		double maxScale = std::max({optimalScale.x, optimalScale.y, optimalScale.z});
 		double n        = ceil(log10(maxScale)); // ceil because n should be negative
 		maxScale        = pow(10.0, n);
 		optimalScale.x = optimalScale.y = optimalScale.z = maxScale;
@@ -877,7 +882,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 			bool               found  = false;
 			for (auto& el : params.standardFields)
 			{
-				if (sfName.compare(el.name()) == 0)
+				if (sfName == el.name())
 				{
 					found = true;
 					break;
@@ -887,7 +892,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 			{
 				for (auto& el : params.extraFields)
 				{
-					if (sfName.compare(el.scalarFields[0]->getName()) == 0)
+					if (sfName == el.scalarFields[0]->getName())
 					{
 						found = true;
 						break;
@@ -962,7 +967,7 @@ CC_FILE_ERROR LasIOFilter::saveToFile(ccHObject* entity, const QString& filename
 	std::unique_ptr<CCCoreLib::NormalizedProgress> normProgress;
 	if (parameters.parentWidget)
 	{
-		normProgress.reset(new CCCoreLib::NormalizedProgress(&progressDialog, pointCloud->size()));
+		normProgress = std::make_unique<CCCoreLib::NormalizedProgress>(&progressDialog, pointCloud->size());
 		progressDialog.start();
 	}
 

@@ -17,11 +17,13 @@
 // #                                                                        #
 // ##########################################################################
 
+// Local
 #include "LasDetails.h"
 #include "LasExtraScalarField.h"
 
 // LASzip
 #include <laszip/laszip_api.h>
+
 // Qt
 #include <QDataStream>
 #include <QMetaType>

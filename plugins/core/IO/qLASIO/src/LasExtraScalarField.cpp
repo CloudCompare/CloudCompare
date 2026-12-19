@@ -1,20 +1,23 @@
-#include "LasExtraScalarField.h"
+#include "../include/LasExtraScalarField.h"
 
-#include "LasDetails.h"
+// Local
+#include "../include/LasDetails.h"
 
 // qCC_db
 #include <ccLog.h>
 #include <ccPointCloud.h>
 #include <ccScalarField.h>
+
 // LASzip
 #include <laszip/laszip_api.h>
+
 // Qt
 #include <QDataStream>
 #include <QFile>
+
 // System
 #include <algorithm>
 #include <cstring>
-#include <stdexcept>
 
 void LasExtraScalarField::fromDataStream(QDataStream& dataStream)
 {
@@ -321,7 +324,7 @@ LasExtraScalarField::ParseExtraScalarFields(const char* data, size_t size)
 		ebInfo.fromDataStream(dataStream);
 		ebInfo.byteOffset = byteOffset;
 
-		if (ebInfo.type != DataType::Undocumented && ebInfo.type != ebInfo.DataType::Invalid)
+		if (ebInfo.type != DataType::Undocumented && ebInfo.type != LasExtraScalarField::DataType::Invalid)
 		{
 			info.push_back(ebInfo);
 		}

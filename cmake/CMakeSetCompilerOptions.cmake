@@ -19,7 +19,7 @@ endif()
 if ( UNIX )
 	set( CMAKE_POSITION_INDEPENDENT_CODE ON )
 elseif( MSVC )
-	add_definitions(-DNOMINMAX -D_CRT_SECURE_NO_WARNINGS -D__STDC_LIMIT_MACROS)
+	add_definitions( -DNOMINMAX -D_CRT_SECURE_NO_WARNINGS )
 
 	option( OPTION_MP_BUILD "Check to activate multithreaded compilation with MSVC" OFF )
 	if( ${OPTION_MP_BUILD} )

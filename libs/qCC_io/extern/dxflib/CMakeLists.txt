@@ -1,36 +1,41 @@
 cmake_minimum_required(VERSION 3.16)
-project(dxflib VERSION 1.0 LANGUAGES CXX)
+project(dxflib VERSION 3.26.4 LANGUAGES CXX)
 
-IF(WIN32)
-	SET(RC dxflib.rc)
+add_library(${PROJECT_NAME} STATIC)
+
+IF(WIN32) # Should not be usefull with static build
+	SET(RC ${CMAKE_CURRENT_LIST_DIR}/dxflib.rc)
 ENDIF()
 
-add_library(dxflib
-	src/dl_attributes.h
-	src/dl_codes.h
-	src/dl_creationadapter.h
-	src/dl_creationinterface.h
-	src/dl_dxf.cpp src/dl_dxf.h
-	src/dl_entities.h
-	src/dl_exception.h
-	src/dl_extrusion.h
-	src/dl_writer.h
-	src/dl_writer_ascii.cpp src/dl_writer_ascii.h
-	${RC}
+target_sources( ${PROJECT_NAME}
+	PRIVATE
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_attributes.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_codes.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_creationadapter.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_creationinterface.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_dxf.cpp src/dl_dxf.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_entities.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_exception.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_extrusion.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_writer.h
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_writer_ascii.cpp
+		${CMAKE_CURRENT_LIST_DIR}/src/dl_writer_ascii.h
+		${RC}
 )
-
-if (CMAKE_BUILD_TYPE STREQUAL "Release")
-	set_target_properties(dxflib PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../../release)
-else()
-	set_target_properties(dxflib PROPERTIES ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../../debug)
-endif()
 
 target_include_directories(dxflib PUBLIC
-	src
+	${CMAKE_CURRENT_LIST_DIR}/src
 )
 
-target_compile_definitions(dxflib PRIVATE
-	DXFLIB_LIBRARY
+set_target_properties( ${PROJECT_NAME} PROPERTIES
+	AUTOMOC OFF
+	AUTORCC OFF
+	AUTOUIC OFF
 )
 
-target_compile_definitions( ${PROJECT_NAME} PUBLIC CC_DXF_SUPPORT )
+target_compile_definitions(${PROJECT_NAME}
+	PUBLIC
+		CC_DXF_SUPPORT
+	PRIVATE
+		DXFLIB_LIBRARY
+)

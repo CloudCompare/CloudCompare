@@ -107,10 +107,15 @@ void qM3C2Plugin::doAction()
 
 	QString errorMessage;
 	ccPointCloud* outputCloud = nullptr; //only necessary for the command line version in fact
-	if (!qM3C2Process::Compute(dlg, errorMessage, outputCloud, true, m_app->getMainWindow(), m_app))
+	bool canceled = false;
+	if (!qM3C2Process::Compute(dlg, errorMessage, outputCloud, true, m_app->getMainWindow(), m_app, &canceled))
 	{
-		m_app->dispToConsole(errorMessage, ccMainAppInterface::ERR_CONSOLE_MESSAGE);
+		//no need for an error popup if the user has canceled the process
+		m_app->dispToConsole("[M3C2] " + errorMessage, canceled ? ccMainAppInterface::WRN_CONSOLE_MESSAGE : ccMainAppInterface::ERR_CONSOLE_MESSAGE);
 	}
+
+	//some actions are disabled while a modal dialog is visible (such as the progress dialog)
+	m_app->updateUI();
 
 	//'Compute' may change some parameters of the dialog
 	dlg.saveParamsToPersistentSettings();

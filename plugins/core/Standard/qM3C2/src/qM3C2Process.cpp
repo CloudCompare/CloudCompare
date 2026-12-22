@@ -188,6 +188,99 @@ struct M3C2Params
 };
 static M3C2Params s_M3C2Params;
 
+//! Whether a computation is in progress (only one at a time, as the worker threads all rely on 's_M3C2Params')
+static bool s_computationInProgress = false;
+
+//! Marks the computation as 'in progress', and releases the shared parameters (octrees, scalar fields, etc.) when it's over
+struct ComputationGuard
+{
+	ComputationGuard() { s_computationInProgress = true; }
+	~ComputationGuard()
+	{
+		s_M3C2Params = M3C2Params();
+		s_computationInProgress = false;
+	}
+};
+
+//! M3C2 progress dialog
+/** The event loop keeps running while the worker threads are accessing the clouds (see ccBackgroundTask).
+	The user must not be able to delete these clouds or to call M3C2 again in the meantime. That's why this
+	dialog is modal, and why it remains visible until the end, i.e. even between two steps or while the
+	current step is being canceled.
+**/
+class M3C2ProgressDialog : public ccProgressDialog
+{
+public:
+	explicit M3C2ProgressDialog(QWidget* parent)
+		: ccProgressDialog(true, parent)
+	{
+		setModal(true);
+
+		//by default, the dialog closes itself AND forgets that it has been canceled each time a step reaches 100%
+		setAutoClose(false);
+		setAutoReset(false);
+
+		setWindowTitle(QObject::tr("M3C2"));
+		setLabelText(QObject::tr("Initialization"));
+
+		//QProgressDialog hides itself when it is canceled
+		connect(this, &QProgressDialog::canceled, this, [this]()
+			{
+				setLabelText(QObject::tr("Canceling..."));
+				show();
+			});
+	}
+
+	//inherited from ccProgressDialog
+	void stop() override
+	{
+		//we don't hide the dialog between two steps
+		update(0);
+	}
+
+protected:
+	//inherited from QProgressDialog
+	void closeEvent(QCloseEvent* event) override
+	{
+		//same thing as clicking on the 'Cancel' button
+		event->ignore();
+		Q_EMIT canceled();
+	}
+};
+
+//! Returns the octree of a given cloud (computes it if necessary)
+/** \return the octree (or null if the computation failed or was canceled)
+**/
+static ccOctree::Shared GetOrComputeOctree(ccPointCloud* cloud, M3C2ProgressDialog& pDlg, ccMainAppInterface* app)
+{
+	ccOctree::Shared octree = cloud->getOctree();
+	if (octree)
+	{
+		return octree;
+	}
+
+	octree.reset(new ccOctree(cloud));
+
+	//the octree doesn't check the progress dialog while sorting the points (which can be long)
+	QMetaObject::Connection connection = QObject::connect(&pDlg, &QProgressDialog::canceled, &pDlg, [octree]() { octree->cancelBuild(); });
+	int projectedPointCount = ccBackgroundTask::Run([&]() { return octree->build(&pDlg); });
+	QObject::disconnect(connection);
+
+	//warning: the octree may be incomplete if it has been canceled at the very end
+	if (projectedPointCount <= 0 || pDlg.wasCanceled())
+	{
+		return {};
+	}
+
+	cloud->setOctree(octree);
+	if (cloud->getParent() && app)
+	{
+		app->addToDB(cloud->getOctreeProxy());
+	}
+
+	return octree;
+}
+
 void ComputeM3C2DistForPoint(unsigned index)
 {
 	if (s_M3C2Params.processCanceled)
@@ -446,8 +539,20 @@ void ComputeM3C2DistForPoint(unsigned index)
 	}
 }
 
-bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPointCloud*& outputCloud, bool allowDialogs, QWidget* parentWidget/*=nullptr*/, ccMainAppInterface* app/*=nullptr*/)
+bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPointCloud*& outputCloud, bool allowDialogs, QWidget* parentWidget/*=nullptr*/, ccMainAppInterface* app/*=nullptr*/, bool* canceled/*=nullptr*/)
 {
+	if (canceled)
+	{
+		*canceled = false;
+	}
+
+	if (s_computationInProgress)
+	{
+		errorMessage = "A computation is already in progress!";
+		return false;
+	}
+	ComputationGuard computationGuard;
+
 	errorMessage.clear();
 	outputCloud = nullptr;
 
@@ -551,40 +656,41 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 		app->dispToConsole(QString("[M3C2] Will use %1 threads").arg(maxThreadCount == 0 ? "the max number of" : QString::number(maxThreadCount)), ccMainAppInterface::STD_CONSOLE_MESSAGE);
 
 	//progress dialog
-	ccProgressDialog pDlg(parentWidget);
+	M3C2ProgressDialog pDlg(parentWidget);
+	pDlg.start();
+
+	auto canceledByUser = [&]()
+	{
+		if (!pDlg.wasCanceled())
+		{
+			return false;
+		}
+		errorMessage = "Process canceled by user!";
+		if (canceled)
+		{
+			*canceled = true;
+		}
+		return true;
+	};
 
 	//Duration: initialization & normals computation
 	QElapsedTimer initTimer;
 	initTimer.start();
 
 	//compute octree(s) if necessary
-	s_M3C2Params.cloud1Octree = cloud1->getOctree();
+	s_M3C2Params.cloud1Octree = GetOrComputeOctree(cloud1, pDlg, app);
 	if (!s_M3C2Params.cloud1Octree)
 	{
-		s_M3C2Params.cloud1Octree = cloud1->computeOctree(&pDlg);
-		if (s_M3C2Params.cloud1Octree && cloud1->getParent() && app)
-		{
-			app->addToDB(cloud1->getOctreeProxy());
-		}
-	}
-	if (!s_M3C2Params.cloud1Octree)
-	{
-		errorMessage = "Failed to compute cloud #1's octree!";
+		if (!canceledByUser())
+			errorMessage = "Failed to compute cloud #1's octree!";
 		return false;
 	}
 
-	s_M3C2Params.cloud2Octree = cloud2->getOctree();
+	s_M3C2Params.cloud2Octree = GetOrComputeOctree(cloud2, pDlg, app);
 	if (!s_M3C2Params.cloud2Octree)
 	{
-		s_M3C2Params.cloud2Octree = cloud2->computeOctree(&pDlg);
-		if (s_M3C2Params.cloud2Octree && cloud2->getParent() && app)
-		{
-			app->addToDB(cloud2->getOctreeProxy());
-		}
-	}
-	if (!s_M3C2Params.cloud2Octree)
-	{
-		errorMessage = "Failed to compute cloud #2's octree!";
+		if (!canceledByUser())
+			errorMessage = "Failed to compute cloud #2's octree!";
 		return false;
 	}
 
@@ -616,12 +722,7 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 			s_M3C2Params.corePoints->setName(QString("%1.subsampled [min dist. = %2]").arg(cloud1->getName()).arg(samplingDist));
 			s_M3C2Params.corePoints->setVisible(true);
 			s_M3C2Params.corePoints->setDisplay(cloud1->getDisplay());
-			if (app)
-			{
-				app->dispToConsole(QString("[M3C2] Sub-sampled cloud has been saved ('%1')").arg(s_M3C2Params.corePoints->getName()), ccMainAppInterface::STD_CONSOLE_MESSAGE);
-				app->addToDB(s_M3C2Params.corePoints);
-			}
-			corePointsHaveBeenSubsampled = true;
+			corePointsHaveBeenSubsampled = true; //will be added to the DB at the end (if everything goes well)
 		}
 		else
 		{
@@ -629,6 +730,15 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 			error = true;
 		}
 	}
+
+	if (pDlg.wasCanceled())
+	{
+		error = true;
+	}
+
+	//to restore the original cloud if the process fails or is canceled
+	NormsIndexesTableType::Shared originalNormals;
+	bool originalNormalsShown = false;
 
 	//output
 	QString outputName(s_M3C2Params.usePrecisionMaps ? "M3C2-PM output" : "M3C2 output");
@@ -643,6 +753,8 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 		if (s_M3C2Params.keepOriginalCloud)
 		{
 			s_M3C2Params.outputCloud = s_M3C2Params.corePoints;
+			originalNormals = s_M3C2Params.outputCloud->normals();
+			originalNormalsShown = s_M3C2Params.outputCloud->normalsShown();
 		}
 		else
 		{
@@ -652,7 +764,6 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 				errorMessage = "Not enough memory!";
 				error = true;
 			}
-			s_M3C2Params.corePoints->setEnabled(false); //we can hide the core points
 		}
 	}
 
@@ -827,6 +938,11 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 		}
 	}
 
+	if (pDlg.wasCanceled())
+	{
+		error = true;
+	}
+
 	qint64 initTime_ms = initTimer.elapsed();
 
 	while (!error) //fake loop for easy break
@@ -842,7 +958,7 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 		unsigned corePointCount = s_M3C2Params.corePoints->size();
 		assert(normMode == qM3C2Normals::VERT_MODE || (s_M3C2Params.coreNormals && corePointCount == s_M3C2Params.coreNormals->currentSize()));
 
-		pDlg.reset();
+		pDlg.update(0);
 		CCCoreLib::NormalizedProgress nProgress(&pDlg, corePointCount);
 		pDlg.setMethodTitle(QObject::tr("M3C2 Distances Computation"));
 		pDlg.setInfo(QObject::tr("Core points: %1").arg(corePointCount));
@@ -924,6 +1040,22 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 				if (app)
 					app->dispToConsole("Failed to allocate memory for cloud #2 density values!", ccMainAppInterface::WRN_CONSOLE_MESSAGE);
 				s_M3C2Params.densityCloud2SF.reset();
+			}
+		}
+
+		//by default, the offset of a scalar field is set at the same time as its first (valid) value. This is
+		//not thread-safe, and some values could be wrong. Therefore we set it before starting the worker threads.
+		for (const ccScalarField::Shared& sf : {	s_M3C2Params.m3c2DistSF,
+													s_M3C2Params.distUncertaintySF,
+													s_M3C2Params.sigChangeSF,
+													s_M3C2Params.stdDevCloud1SF,
+													s_M3C2Params.stdDevCloud2SF,
+													s_M3C2Params.densityCloud1SF,
+													s_M3C2Params.densityCloud2SF })
+		{
+			if (sf)
+			{
+				sf->setOffset(0);
 			}
 		}
 
@@ -1018,12 +1150,29 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 		break; //to break from fake loop
 	}
 
+	//whatever the step during which the user has clicked on 'Cancel'
+	if (canceledByUser())
+	{
+		error = true;
+	}
+
 	//associate scalar fields to the output cloud
 	//(use reverse order so as to get the index of
 	//the most important one at the end)
 	if (!error)
 	{
 		assert(s_M3C2Params.outputCloud && s_M3C2Params.corePoints);
+
+		if (corePointsHaveBeenSubsampled && s_M3C2Params.outputCloud != s_M3C2Params.corePoints && app)
+		{
+			app->dispToConsole(QString("[M3C2] Sub-sampled cloud has been saved ('%1')").arg(s_M3C2Params.corePoints->getName()), ccMainAppInterface::STD_CONSOLE_MESSAGE);
+			app->addToDB(s_M3C2Params.corePoints);
+		}
+		if (!s_M3C2Params.keepOriginalCloud)
+		{
+			s_M3C2Params.corePoints->setEnabled(false); //we can hide the core points
+		}
+
 		int sfIdx = -1;
 
 		//normal scales
@@ -1120,13 +1269,25 @@ bool qM3C2Process::Compute(const qM3C2Dialog& dlg, QString& errorMessage, ccPoin
 			}
 		}
 	}
-	else if (s_M3C2Params.outputCloud)
+	else
 	{
+		//leave everything as it was before
 		if (s_M3C2Params.outputCloud != s_M3C2Params.corePoints)
 		{
 			delete s_M3C2Params.outputCloud;
 		}
+		else if (s_M3C2Params.outputCloud && !corePointsHaveBeenSubsampled)
+		{
+			s_M3C2Params.outputCloud->setNormsTable(originalNormals);
+			s_M3C2Params.outputCloud->showNormals(originalNormalsShown);
+		}
 		s_M3C2Params.outputCloud = nullptr;
+
+		if (corePointsHaveBeenSubsampled)
+		{
+			delete s_M3C2Params.corePoints;
+			s_M3C2Params.corePoints = nullptr;
+		}
 	}
 
 	if (app)

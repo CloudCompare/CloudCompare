@@ -57,52 +57,6 @@ void LasExtraScalarField::toDataStream(QDataStream& dataStream) const
 	dataStream.writeRawData(reinterpret_cast<const char*>(description), 32);
 }
 
-QDataStream& operator>>(QDataStream& dataStream, LasExtraScalarField& extraScalarField)
-{
-	uint8_t version = 0;
-	dataStream.readRawData(reinterpret_cast<char*>(&version), 1);
-	if (version != 1)
-	{
-		ccLog::Warning(QString("[LAS] Unexpected Extra Scalar Field version: %1").arg(version));
-		assert(false);
-		return dataStream;
-	}
-	dataStream.readRawData(reinterpret_cast<char*>(&extraScalarField.options), 1);
-	dataStream.readRawData(extraScalarField.name, 32);
-	dataStream.readRawData(reinterpret_cast<char*>(extraScalarField.noData), 3 * 8);
-	dataStream.readRawData(reinterpret_cast<char*>(extraScalarField.mins), 3 * 8);
-	dataStream.readRawData(reinterpret_cast<char*>(extraScalarField.maxs), 3 * 8);
-	dataStream >> extraScalarField.scales[0] >> extraScalarField.scales[1] >> extraScalarField.scales[2];
-	dataStream >> extraScalarField.offsets[0] >> extraScalarField.offsets[1] >> extraScalarField.offsets[2];
-	dataStream.readRawData(reinterpret_cast<char*>(extraScalarField.description), 32);
-
-	auto typeAndDimSize         = LasExtraScalarField::DataTypeFromValue(extraScalarField.options);
-	extraScalarField.type       = std::get<0>(typeAndDimSize);
-	extraScalarField.dimensions = std::get<1>(typeAndDimSize);
-
-	// we don't need to load the scalar fields nor the byte offset here
-
-	return dataStream;
-}
-
-QDataStream& operator<<(QDataStream& dataStream, const LasExtraScalarField& extraScalarField)
-{
-	uint8_t version = 1;
-	dataStream.writeRawData(reinterpret_cast<const char*>(&version), 1);
-	dataStream.writeRawData(reinterpret_cast<const char*>(&extraScalarField.options), 1);
-	dataStream.writeRawData(extraScalarField.name, 32);
-	dataStream.writeRawData(reinterpret_cast<const char*>(extraScalarField.noData), 3 * 8);
-	dataStream.writeRawData(reinterpret_cast<const char*>(extraScalarField.mins), 3 * 8);
-	dataStream.writeRawData(reinterpret_cast<const char*>(extraScalarField.maxs), 3 * 8);
-	dataStream << extraScalarField.scales[0] << extraScalarField.scales[1] << extraScalarField.scales[2];
-	dataStream << extraScalarField.offsets[0] << extraScalarField.offsets[1] << extraScalarField.offsets[2];
-	dataStream.writeRawData(reinterpret_cast<const char*>(extraScalarField.description), 32);
-
-	// we don't need to save the scalar fields nor the byte offset here
-
-	return dataStream;
-}
-
 std::tuple<LasExtraScalarField::DataType, LasExtraScalarField::DimensionSize>
 LasExtraScalarField::DataTypeFromValue(uint8_t value)
 {

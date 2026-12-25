@@ -9,6 +9,8 @@ Bug fixes:
 		containing a cloud with extra scalar fields (https://github.com/CloudCompare/CloudCompare/issues/2573)
 	- qFacets: the -FACETS -MIN_POINTS_PER_FACET command line option was only recognized without its leading dash
 		(as 'MIN_POINTS_PER_FACET'), unlike the other -FACETS options and the documented syntax
+	- some SF values could be wrongly set during parallel processes due to a race condition (related to how the SF offset was set)
+		(see https://github.com/CloudCompare/CCCoreLib/pull/145)
 
 v2.14.0 (Zaporijia) - (12/13/2026)
 ----------------------

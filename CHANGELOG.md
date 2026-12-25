@@ -4,6 +4,11 @@ CloudCompare Version History
 v2.14.1.alpha (Zaporijia) - (??/??/????)
 ----------------------
 
+Improvements:
+	- E57 files:
+		- a scan with both colors and intensities is now displayed with its colors (as LAS files are). The intensity scalar field
+			is still loaded and selected, and is saved back as intensity
+
 Bug fix:
 	- Fix a bug in the LAS Extra Scalar Field reading/writing code that could lead to a crash when loading a BIN file
 		containing a cloud with extra scalar fields (https://github.com/CloudCompare/CloudCompare/issues/2573)

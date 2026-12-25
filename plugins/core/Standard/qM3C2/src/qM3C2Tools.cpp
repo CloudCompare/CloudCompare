@@ -218,6 +218,7 @@ bool qM3C2Normals::ComputeCorePointsNormals(CCCoreLib::GenericIndexedCloud* core
 			return false;
 		}
 		normalScale->fill(CCCoreLib::NAN_VALUE);
+		normalScale->setOffset(0); //must be set before starting the worker threads (setting the first value of a scalar field is not thread-safe)
 	}
 
 	CCCoreLib::DgmOctree* theOctree = inputOctree;
@@ -468,7 +469,7 @@ bool qM3C2Normals::UpdateNormalOrientationsWithCloud(	CCCoreLib::GenericIndexedC
 		progressCb->stop();
 	}
 
-	return true;
+	return !s_normOriWithCloud.processCanceled;
 }
 
 void qM3C2Normals::MakeNormalsHorizontal(NormsIndexesTableType& normsCodes)

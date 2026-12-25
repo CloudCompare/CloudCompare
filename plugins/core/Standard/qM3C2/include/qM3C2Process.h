@@ -32,12 +32,25 @@ class qM3C2Process
 {
 public:
 	
+	//! Computes the M3C2 distances
+	/** If the process fails or is canceled by the user, the input clouds are left unchanged
+		and nothing is added to the DB (apart from the clouds' octrees).
+		\param[in] dlg M3C2 parameters
+		\param[out] errorMessage error message (if the method returns false)
+		\param[out] outputCloud output cloud (command line mode only, i.e. if app is null)
+		\param[in] allowDialogs whether dialogs can be displayed
+		\param[in] parentWidget parent widget (for dialogs)
+		\param[in] app main application interface (if any)
+		\param[out] canceled whether the process has been canceled by the user (optional)
+		\return success
+	**/
 	static bool Compute(const qM3C2Dialog& dlg,
 						QString& errorMessage,
 						ccPointCloud*& outputCloud,
 						bool allowDialogs,
 						QWidget* parentWidget = nullptr,
-						ccMainAppInterface* app = nullptr);
+						ccMainAppInterface* app = nullptr,
+						bool* canceled = nullptr);
 
 };
 

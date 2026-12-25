@@ -20,13 +20,15 @@
 #include "LasDetails.h"
 #include "LasExtraScalarField.h"
 #include "LasScalarField.h"
-#include "ui_lassavedialog.h"
 
-// Qt
-#include <QDialog>
+// Ui
+#include <ui_lassavedialog.h>
 
 // CCCoreLib
 #include <CCGeom.h>
+
+// Qt
+#include <QDialog>
 
 class QStringListModel;
 class ccScalarField;
@@ -47,7 +49,7 @@ class LasSaveDialog : public QDialog
 	explicit LasSaveDialog(ccPointCloud* cloud, QWidget* parent = nullptr);
 
 	/// Set the file version and the point format
-	void setVersionAndPointFormat(const LasDetails::LasVersion versionAndFmt);
+	void setVersionAndPointFormat(LasDetails::LasVersion versionAndFmt);
 	/// Set scale that would offer the user the best precision
 	void setOptimalScale(const CCVector3d& scale, bool autoCheck = false);
 	/// Set the scale that was used in the original file
@@ -63,7 +65,7 @@ class LasSaveDialog : public QDialog
 		ORIGN_LAS_OFFSET,
 		MIN_BB_CORNER,
 		BB_CENTER,
-		CUSTOM_LAS_OFFSET
+		CUSTOM_LAS_OFFSET,
 	};
 
 	/// Sets the available offsets

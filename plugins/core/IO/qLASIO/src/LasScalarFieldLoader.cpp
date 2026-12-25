@@ -15,12 +15,10 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasScalarFieldLoader.h"
+#include "../include/LasScalarFieldLoader.h"
 
 // qCC_db
 #include <ccScalarField.h>
-// System
-#include <utility>
 
 // TODO take by move
 LasScalarFieldLoader::LasScalarFieldLoader(std::vector<LasScalarField>&      standardScalarFields,
@@ -267,12 +265,12 @@ bool LasScalarFieldLoader::createScalarFieldsForExtraBytes(ccPointCloud& pointCl
 			{
 				char name[LasExtraScalarField::MAX_NAME_SIZE + 8];
 				snprintf(name, LasExtraScalarField::MAX_NAME_SIZE + 8, "%s (Extra)", extraField.name);
-				extraField.scalarFields[0].reset(new ccScalarField(name));
+				extraField.scalarFields[0] = std::make_shared<ccScalarField>(name);
 				memcpy(extraField.ccName, name, LasExtraScalarField::MAX_NAME_SIZE + 8);
 			}
 			else
 			{
-				extraField.scalarFields[0].reset(new ccScalarField(extraField.name));
+				extraField.scalarFields[0] = std::make_shared<ccScalarField>(extraField.name);
 			}
 
 			if (!extraField.scalarFields[0]->reserveSafe(pointCloud.capacity()))
@@ -286,7 +284,7 @@ bool LasScalarFieldLoader::createScalarFieldsForExtraBytes(ccPointCloud& pointCl
 			{
 				char name[LasExtraScalarField::MAX_NAME_SIZE + 8];
 				snprintf(name, LasExtraScalarField::MAX_NAME_SIZE + 8, "%s [%d]", extraField.name, dimIndex);
-				extraField.scalarFields[dimIndex].reset(new ccScalarField(name));
+				extraField.scalarFields[dimIndex] = std::make_shared<ccScalarField>(name);
 				if (!extraField.scalarFields[dimIndex]->reserveSafe(pointCloud.capacity()))
 				{
 					return false;
@@ -383,7 +381,7 @@ void LasScalarFieldLoader::handleOptionsFor(const LasExtraScalarField& extraFiel
 
 		if (extraField.scaleIsRelevant())
 		{
-			double scaledValue     = (inputValues[dimIndex] * extraField.scales[dimIndex]) + (extraField.offsets[dimIndex]);
+			double scaledValue     = (inputValues[dimIndex] * extraField.scales[dimIndex]) + extraField.offsets[dimIndex];
 			outputValues[dimIndex] = static_cast<ScalarType>(scaledValue);
 		}
 		else

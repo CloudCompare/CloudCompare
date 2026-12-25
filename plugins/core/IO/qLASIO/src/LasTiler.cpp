@@ -15,11 +15,14 @@
 // #                                                                        #
 // ##########################################################################
 
-#include "LasTiler.h"
+#include "../include/LasTiler.h"
 
+// qCC_db
+#include <ccProgressDialog.h>
+
+// Qt
 #include <QElapsedTimer>
 #include <QFileInfo>
-#include <ccProgressDialog.h>
 
 CC_FILE_ERROR TileLasReader(laszip_POINTER laszipReader, const QString& originName, const LasTilingOptions& options)
 {

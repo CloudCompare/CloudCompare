@@ -9,6 +9,6 @@ if( PLUGIN_STANDARD_QRANSAC_SD )
 	add_subdirectory( include )
 	add_subdirectory( src )
 	add_subdirectory( ui )
-	
+
 	target_link_libraries( ${PROJECT_NAME} QRANSAC_SD_PRIM_SHAPES_LIB )
 endif()

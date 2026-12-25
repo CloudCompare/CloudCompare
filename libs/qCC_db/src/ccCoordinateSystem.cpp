@@ -161,9 +161,9 @@ bool ccCoordinateSystem::buildUp()
 		verts->clear();
 	}
 
-	*this += *QScopedPointer<ccPlane>(createXYplane());
-	*this += *QScopedPointer<ccPlane>(createYZplane());
-	*this += *QScopedPointer<ccPlane>(createZXplane());
+	*this += *std::unique_ptr<ccPlane>(createXYplane());
+	*this += *std::unique_ptr<ccPlane>(createYZplane());
+	*this += *std::unique_ptr<ccPlane>(createZXplane());
 
 	return (vertices() && vertices()->size() == 12 && this->size() == 6);
 }

@@ -1,7 +1,9 @@
-#include "LasMetadata.h"
+#include "../include/LasMetadata.h"
 
-#include "LasDetails.h"
+// Local
+#include "../include/LasDetails.h"
 
+// qCC_db
 #include <ccPointCloud.h>
 
 namespace LasMetadata
@@ -114,13 +116,13 @@ namespace LasMetadata
 			const char* bufferData = byteArray.data();
 
 			// 1st block (32 bits)
-			header.project_ID_GUID_data_1 = *(const laszip_U32*)bufferData;
+			header.project_ID_GUID_data_1 = *reinterpret_cast<const laszip_U32*>(bufferData);
 			bufferData += 4;
 			// 2nd block (16 bits)
-			header.project_ID_GUID_data_2 = *(const laszip_U16*)bufferData;
+			header.project_ID_GUID_data_2 = *reinterpret_cast<const laszip_U16*>(bufferData);
 			bufferData += 2;
 			// 3rd block (16 bits)
-			header.project_ID_GUID_data_3 = *(const laszip_U16*)bufferData;
+			header.project_ID_GUID_data_3 = *reinterpret_cast<const laszip_U16*>(bufferData);
 			bufferData += 2;
 			// 4th block (8 * 8 bits)
 			memcpy(header.project_ID_GUID_data_4, bufferData, 8);

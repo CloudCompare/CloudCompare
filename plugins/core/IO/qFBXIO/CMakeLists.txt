@@ -22,10 +22,10 @@ if( PLUGIN_IO_QFBX )
 	else()
 		include_directories( ${FBX_SDK_INCLUDE_DIR} )
 	endif()
-	
+
 	add_subdirectory( include )
 	add_subdirectory( src )
-		
+
 	# Link FBX
 	# Release
 	if( FBX_SDK_LIBRARY_FILE )
@@ -37,7 +37,7 @@ if( PLUGIN_IO_QFBX )
 	else()
 		message( SEND_ERROR "FBX SDK library not found: can't link" )
 	endif()
-	
+
 	if ( FBX_XML2_LIBRARY_FILE )
 		if ( CMAKE_CONFIGURATION_TYPES )
 			target_link_libraries( ${PROJECT_NAME} optimized ${FBX_XML2_LIBRARY_FILE} )
@@ -61,7 +61,7 @@ if( PLUGIN_IO_QFBX )
 		else()
 			message( WARNING "No FBX SDK debug library file specified (FBX_SDK_LIBRARY_FILE_DEBUG)" )
 		endif()
-	
+
 		if ( FBX_XML2_LIBRARY_FILE_DEBUG )
 			target_link_libraries( ${PROJECT_NAME} debug ${FBX_XML2_LIBRARY_FILE_DEBUG} )
 		endif()

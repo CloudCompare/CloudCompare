@@ -1,5 +1,6 @@
-#include "LasExtraScalarFieldCard.h"
+#include "../include/LasExtraScalarFieldCard.h"
 
+// qCC_db
 #include <ccPointCloud.h>
 #include <ccScalarField.h>
 
@@ -250,7 +251,7 @@ bool LasExtraScalarFieldCard::fillField(LasExtraScalarField& field, const ccPoin
 	for (size_t i = 0; i < field.numElements(); i++)
 	{
 		const std::string sfName  = m_scalarFieldsUserInputs[i].scalarFieldComboBox->currentText().toStdString();
-		int               sfIndex = pointCloud.getScalarFieldIndexByName(sfName.c_str());
+		int               sfIndex = pointCloud.getScalarFieldIndexByName(sfName);
 
 		if (sfIndex < 0)
 		{

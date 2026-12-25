@@ -1,3 +1,4 @@
+// qLASIO
 #include <LasDetails.h>
 #include <LasExtraScalarField.h>
 #include <LasSaver.h>
@@ -7,6 +8,9 @@
 #include <ccLog.h>
 #include <ccPointCloud.h>
 
+// LASzip
+#include <laszip/laszip_api.h>
+
 // Qt
 #include <QFileInfo>
 #include <QObject>
@@ -15,9 +19,6 @@
 
 // System
 #include <cstring>
-
-// laszip
-#include <laszip/laszip_api.h>
 
 namespace
 {
@@ -55,7 +56,7 @@ namespace
 		QDataStream stream(&bytes, QIODevice::WriteOnly);
 		for (const LasExtraScalarField& field : fields)
 		{
-			stream << field;
+			field.toDataStream(stream);
 		}
 		return bytes;
 	}

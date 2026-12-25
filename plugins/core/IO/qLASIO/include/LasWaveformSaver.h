@@ -17,11 +17,12 @@
 // #                                                                        #
 // ##########################################################################
 
+// LASzip
+#include <laszip/laszip_api.h>
+
 // Qt
 #include <QByteArray>
 #include <QDataStream>
-// LASzip
-#include <laszip/laszip_api.h>
 
 class ccPointCloud;
 

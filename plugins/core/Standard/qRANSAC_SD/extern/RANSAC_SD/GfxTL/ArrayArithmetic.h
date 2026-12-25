@@ -69,7 +69,7 @@ public:
 	template< class SubscriptT >
 	void TransposedIdx2Sub(size_t tidx, SubscriptT *sub) const
 	{
-		for(unsigned int i = DimT - 1; i != -1; --i)
+		for(unsigned int i = DimT; i--;)
 		{
 			(*sub)[i] = tidx / m_transFac[i];
 			tidx %= m_transFac[i];
@@ -93,7 +93,7 @@ public:
 	size_t TransposedIdx2Idx(size_t tidx) const
 	{
 		size_t idx = 0;
-		for(unsigned int i = DimT - 1; i != -1; --i)
+		for(unsigned int i = DimT; i--;)
 		{
 			size_t j = tidx / m_transFac[i];
 			tidx %= m_transFac[i];

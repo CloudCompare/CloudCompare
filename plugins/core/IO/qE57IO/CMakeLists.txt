@@ -8,7 +8,9 @@ if ( PLUGIN_IO_QE57 )
 
 	add_subdirectory( include )
 	add_subdirectory( src )
+
 	option( PLUGIN_IO_QE57_USE_SYSTEM_LIBE57FORMAT "Use an installed libE57Format instead of the bundled copy" OFF )
+
 	if ( PLUGIN_IO_QE57_USE_SYSTEM_LIBE57FORMAT )
 		find_package( E57Format CONFIG REQUIRED )
 	else()
@@ -23,10 +25,10 @@ if ( PLUGIN_IO_QE57 )
 
 
 	target_link_libraries( ${PROJECT_NAME} E57Format )
-	
+
 	if ( USING_STATIC_XERCES )
 		target_compile_definitions( ${PROJECT_NAME} PRIVATE XERCES_STATIC_LIBRARY )
-	endif() 
+	endif()
 
 	if( BUILD_TESTING )
 		add_subdirectory( test )

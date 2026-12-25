@@ -17,16 +17,16 @@
 // #                                                                        #
 // ##########################################################################
 
+// Local
 #include "LasDetails.h"
 #include "LasExtraScalarField.h"
 #include "LasScalarField.h"
 
-// qCC_db
+// qCC_io
 #include <FileIOFilter.h>
-#include <ccPointCloud.h>
 
-// Qt
-#include <QFileInfo>
+// qCC_db
+#include <ccPointCloud.h>
 
 // LASzip
 #include <laszip/laszip_api.h>

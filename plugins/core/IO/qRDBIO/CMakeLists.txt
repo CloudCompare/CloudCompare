@@ -49,7 +49,7 @@ if( PLUGIN_IO_QRDB )
 	endif()
 
 	project( QRDB_IO_PLUGIN )
-	
+
 	find_package( rdb REQUIRED )
 
 	AddPlugin( NAME ${PROJECT_NAME} TYPE io )

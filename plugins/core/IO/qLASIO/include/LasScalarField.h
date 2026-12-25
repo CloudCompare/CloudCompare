@@ -19,6 +19,7 @@
 
 // CCCoreLib
 #include <CCTypes.h>
+
 // qCC_db
 #include <ccScalarField.h>
 
@@ -54,7 +55,7 @@ struct LasScalarField
 		ExtendedClassification,
 		ExtendedReturnNumber,
 		ExtendedNumberOfReturns,
-		NearInfrared
+		NearInfrared,
 	};
 
 	/// Represents an inclusive range of value from a minimum to a maximum.
@@ -81,7 +82,7 @@ struct LasScalarField
 
 		static Range ForBitCount(uint8_t numBits)
 		{
-			return Range(0, ((1 << static_cast<uint32_t>(numBits)) - 1));
+			return {0, ((1 << static_cast<uint32_t>(numBits)) - 1)};
 		}
 
 		ScalarType min = 0;

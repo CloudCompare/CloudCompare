@@ -12,5 +12,4 @@ if( PLUGIN_IO_QDRACO )
 	add_subdirectory( include )
 	add_subdirectory( src )
 	add_subdirectory( ui )
-
 endif()

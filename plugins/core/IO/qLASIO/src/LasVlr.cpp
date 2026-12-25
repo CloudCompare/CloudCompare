@@ -102,7 +102,7 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 			char tempBuffer[296];
 			if (!pre2026SEP28.has_value())
 			{
-				// the first tiem, we need to determine if it was pre 2026SEP28 or post 2026SEP28
+				// the first time, we need to determine if it was pre 2026SEP28 or post 2026SEP28
 				// because the LasExtraScalarField class size changed at this date...
 				qint64 readBytes = arch.readRawData(tempBuffer, 296);
 				if (readBytes < 296)
@@ -161,23 +161,29 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 			e.type       = static_cast<LasExtraScalarField::DataType>(*reinterpret_cast<uint32_t*>(tempBuffer));
 			e.dimensions = static_cast<LasExtraScalarField::DimensionSize>(*reinterpret_cast<uint32_t*>(tempBuffer + 4));
 			e.options    = *reinterpret_cast<uint8_t*>(tempBuffer + 8);
-			strncpy(e.name, tempBuffer + 9, LasExtraScalarField::MAX_NAME_SIZE + 1);
-			strncpy(e.description, tempBuffer + 42, LasExtraScalarField::MAX_DESCRIPTION_SIZE);
+			int nameSize = pre2026SEP28.value() ? LasExtraScalarField::MAX_NAME_SIZE : LasExtraScalarField::MAX_NAME_SIZE + 1;
+			int offset   = 9;
+			strncpy(e.name, tempBuffer + offset, nameSize);
+			offset += nameSize;
+			strncpy(e.description, tempBuffer + offset, LasExtraScalarField::MAX_DESCRIPTION_SIZE);
+			offset += LasExtraScalarField::MAX_DESCRIPTION_SIZE;
 			for (int i = 0; i < LasExtraScalarField::MAX_DIM_SIZE; ++i)
 			{
-				memcpy(e.noData[i], tempBuffer + 74 + i * 24, 8);
-				memcpy(e.mins[i], tempBuffer + 98 + i * 24, 8);
-				memcpy(e.maxs[i], tempBuffer + 122 + i * 24, 8);
-				memcpy(&e.scales[i], tempBuffer + 146 + i * 8, sizeof(double));
-				memcpy(&e.offsets[i], tempBuffer + 170 + i * 8, sizeof(double));
+				memcpy(e.noData[i], tempBuffer + offset + i * 24, 8);
+				memcpy(e.mins[i], tempBuffer + offset + 24 + i * 24, 8);
+				memcpy(e.maxs[i], tempBuffer + offset + 48 + i * 24, 8);
+				memcpy(&e.scales[i], tempBuffer + 152 + i * 8, sizeof(double)); // always 152 because of padding
+				memcpy(&e.offsets[i], tempBuffer + 152 + 24 + i * 8, sizeof(double));
 			}
+			offset = 152 + 48; // = 200
 
 			// unsigned byteOffset{0} --> 4 bytes
-			e.byteOffset = *reinterpret_cast<unsigned*>(tempBuffer + 194);
+			e.byteOffset = *reinterpret_cast<unsigned*>(tempBuffer + offset);
+			offset += 4;
 			// ??? scalarFields[MAX_DIM_SIZE] --> either 3 pointers (24 bytes), or 3 smart pointers (48 bytes)
-			qint64 shift = (pre2026SEP28 ? 3 * sizeof(double*) : 3 * sizeof(std::shared_ptr<ccScalarField>));
+			qint64 shift = (pre2026SEP28.value() ? 3 * sizeof(double*) : 3 * sizeof(std::shared_ptr<ccScalarField>));
 			// char ccName[MAX_NAME_SIZE + 8] --> 40 bytes
-			strncpy(e.ccName, tempBuffer + 198 + shift, LasExtraScalarField::MAX_NAME_SIZE + 8);
+			strncpy(e.ccName, tempBuffer + offset + shift, LasExtraScalarField::MAX_NAME_SIZE + 8);
 		}
 		object.extraScalarFields.push_back(e);
 	}

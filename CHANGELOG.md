@@ -4,6 +4,11 @@ CloudCompare Version History
 v2.14.1.alpha (Zaporijia) - (??/??/????)
 ----------------------
 
+Improvements:
+	- E57 files:
+		- a scan with both colors and intensities is now displayed with its colors (as LAS files are). The intensity scalar field
+			is still loaded and selected, and is saved back as intensity
+
 Bug fix:
 	- Fix a bug in the LAS Extra Scalar Field reading/writing code that could lead to a crash when loading a BIN file
 		containing a cloud with extra scalar fields (https://github.com/CloudCompare/CloudCompare/issues/2573)
@@ -299,8 +304,6 @@ Improvements:
 		- CC will now properly handle the case when a reflective transformation has been applied to a cloud (see bug fixes)
 		- empty scans will not trigger an error anymore (just a warning message)
 		- E57 timestamps are now loaded as scalar fields
-		- a scan with both colors and intensities is now displayed with its colors (as LAS files are). The intensity scalar field
-			is still loaded and selected, and is saved back as intensity
 		- image viewport projection now accounts for the principal point (principalPointX/Y) specified in pinhole image metadata
 
 	- PLY files:

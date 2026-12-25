@@ -63,3 +63,6 @@
 	path = plugins/core/Standard/qSemSeg
 	url = https://github.com/DanielRoncelli/qSemSeg.git
 	branch = master
+[submodule "libs/qCC_io/extern/fast_float"]
+	path = libs/qCC_io/extern/fast_float
+	url = https://github.com/fastfloat/fast_float

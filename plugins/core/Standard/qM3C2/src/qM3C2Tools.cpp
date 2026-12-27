@@ -468,7 +468,7 @@ bool qM3C2Normals::UpdateNormalOrientationsWithCloud(	CCCoreLib::GenericIndexedC
 		progressCb->stop();
 	}
 
-	return true;
+	return !s_normOriWithCloud.processCanceled;
 }
 
 void qM3C2Normals::MakeNormalsHorizontal(NormsIndexesTableType& normsCodes)

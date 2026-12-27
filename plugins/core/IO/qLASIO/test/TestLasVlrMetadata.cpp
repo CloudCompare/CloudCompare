@@ -10,32 +10,26 @@
 // System
 #include <cstring>
 
-namespace
+// Test LAS extra fields stored in the meta-data of a cloud (BIN files)
+class TestLasVlrMetadata : public QObject
 {
-	// The LasExtraScalarField structure, as it was dumped in the BIN files by the previous (64 bits) versions
-	template <int NameSize, int PointerCount>
-	struct Dump
-	{
-		int32_t type;
-		int32_t dimensions;
-		uint8_t options;
-		char    name[NameSize];
-		char    description[32];
-		uint8_t noData[3][8];
-		uint8_t mins[3][8];
-		uint8_t maxs[3][8];
-		alignas(8) double scales[3];
-		double   offsets[3];
-		uint32_t byteOffset;
-		alignas(8) uint64_t scalarFields[PointerCount];
-		char ccName[40];
-	};
-	using OldDump  = Dump<32, 3>; // before 28 Sept 2026
-	using Dump2140 = Dump<33, 6>; // 2.14.beta2 to 2.14.0
-	static_assert(sizeof(OldDump) == 272);
-	static_assert(sizeof(Dump2140) == 296);
+	Q_OBJECT
 
-	LasExtraScalarField Field(const char* name, LasExtraScalarField::DataType type, int dimensions = 1)
+  public:
+	TestLasVlrMetadata()
+	    : QObject()
+	    , m_range(InitField("Range", LasExtraScalarField::f32))
+	    , m_amplitude(InitField("Amplitude", LasExtraScalarField::i32))
+	    , m_normal(InitField("Normal", LasExtraScalarField::f32, 3))
+	{
+	}
+
+  protected:
+	LasExtraScalarField m_range;
+	LasExtraScalarField m_amplitude;
+	LasExtraScalarField m_normal;
+
+	static LasExtraScalarField InitField(const char* name, LasExtraScalarField::DataType type, int dimensions = 1)
 	{
 		LasExtraScalarField field;
 		field.type       = type;
@@ -55,7 +49,7 @@ namespace
 	}
 
 	template <class D>
-	QByteArray DumpFields(const std::vector<LasExtraScalarField>& fields)
+	static QByteArray DumpFields(const std::vector<LasExtraScalarField>& fields)
 	{
 		QByteArray  bytes;
 		QDataStream stream(&bytes, QIODevice::WriteOnly);
@@ -80,10 +74,10 @@ namespace
 	}
 
 	// Reads the extra fields, and compares them with the expected ones
-	void Check(QByteArray bytes, const std::vector<LasExtraScalarField>& expected)
+	static void Check(QByteArray bytes, const std::vector<LasExtraScalarField>& expected)
 	{
 		// the next meta-data in the BIN file: the reader must stop right before it
-		const QString nextKey("LAS.version.major");
+		QString nextKey = "LAS.version.major";
 		{
 			QDataStream stream(&bytes, QIODevice::Append);
 			stream << nextKey << QVariant(1);
@@ -116,33 +110,23 @@ namespace
 		}
 	}
 
-	const LasExtraScalarField Range     = Field("Range", LasExtraScalarField::f32);
-	const LasExtraScalarField Amplitude = Field("Amplitude", LasExtraScalarField::i32);
-	const LasExtraScalarField Normal    = Field("Normal", LasExtraScalarField::f32, 3);
-} // namespace
-
-// LAS extra fields stored in the meta-data of a cloud (BIN files)
-class TestLasVlrMetadata : public QObject
-{
-	Q_OBJECT
-
   private slots:
 
 	void readOld()
 	{
-		Check(DumpFields<OldDump>({Range, Amplitude}), {Range, Amplitude});
+		Check(DumpFields<LasExtraScalarFieldPre2026SEP28>({m_range, m_amplitude}), {m_range, m_amplitude});
 	}
 
 	void read2140()
 	{
-		Check(DumpFields<Dump2140>({Amplitude}), {Amplitude});
-		Check(DumpFields<Dump2140>({Range, Amplitude}), {Range, Amplitude});
+		Check(DumpFields<LasExtraScalarFieldPost2026SEP28>({m_amplitude}), {m_amplitude});
+		Check(DumpFields<LasExtraScalarFieldPost2026SEP28>({m_range, m_amplitude}), {m_range, m_amplitude});
 	}
 
 	void writeAndRead()
 	{
 		LasVlr vlr;
-		vlr.extraScalarFields = {Range, Amplitude, Normal};
+		vlr.extraScalarFields = {m_range, m_amplitude, m_normal};
 
 		QByteArray  bytes;
 		QDataStream stream(&bytes, QIODevice::WriteOnly);

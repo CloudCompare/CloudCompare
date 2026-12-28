@@ -42,7 +42,7 @@ constexpr char USE_RETRO_PROJECTION_ERROR[] = "-USE_RETRO_PROJECTION_ERROR";
 // both ALGO_KD_TREE and ALGO_FAST_MARCHING
 constexpr char ERROR_MAX_PER_FACET[]  = "-ERROR_MAX_PER_FACET";
 constexpr char MAX_EDGE_LENGTH[]      = "-MAX_EDGE_LENGTH";
-constexpr char MIN_POINTS_PER_FACET[] = "MIN_POINTS_PER_FACET";
+constexpr char MIN_POINTS_PER_FACET[] = "-MIN_POINTS_PER_FACET";
 constexpr char ERROR_MEASURE[]        = "-ERROR_MEASURE";
 constexpr char RMS[]                  = "RMS";
 constexpr char MAX_DIST_68_PERCENT[]  = "MAX_DIST_68_PERCENT";

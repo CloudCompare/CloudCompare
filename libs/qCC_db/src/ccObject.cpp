@@ -69,8 +69,9 @@
     v5.6 - 02/18/2025 - Circle entity
     v5.7 - 10/01/2025 - Disc entity
     v5.8 - 11/28/2026 - Temporary ccColorScale
+    v5.9 - 12/25/2026 - More robust way to save extra VLRs in BIN files (as meta-data)
 **/
-const unsigned c_currentDBVersion = 58; // 5.8
+const unsigned c_currentDBVersion = 59; // 5.9
 
 //! Default unique ID generator (using the system persistent settings as we did previously proved to be not reliable)
 static ccUniqueIDGenerator::Shared s_uniqueIDGenerator(new ccUniqueIDGenerator);
@@ -210,6 +211,11 @@ bool ccObject::toFile(QFile& out, short dataVersion) const
 
 short ccObject::minimumFileVersion() const
 {
+	if (hasMetaData("LAS.variableLengthRecords"))
+	{
+		return 59;
+	}
+
 	return 34;
 }
 

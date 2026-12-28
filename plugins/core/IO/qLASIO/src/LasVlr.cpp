@@ -87,6 +87,7 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 	}
 	std::optional<bool> pre2026SEP28;
 	bool                hasNextBuffer = false;
+	char                tempBuffer[296]; // outside of the loop, as it may contain the start of the next field
 
 	object.extraScalarFields.reserve(extraScalarFieldCount);
 	for (quint64 i = 0; i < extraScalarFieldCount; ++i)
@@ -99,7 +100,6 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 		else
 		{
 			// we need to keep it for backward compatibility with old BIN files
-			char tempBuffer[296];
 			if (!pre2026SEP28.has_value())
 			{
 				// the first time, we need to determine if it was pre 2026SEP28 or post 2026SEP28
@@ -117,7 +117,8 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 				}
 				else
 				{
-					unsigned dataType = *reinterpret_cast<unsigned*>(tempBuffer + 272);
+					unsigned dataType = 0;
+					memcpy(&dataType, tempBuffer + 272, sizeof(dataType));
 					if (extraScalarFieldCount > 1)
 					{
 						// probably the start of the next extra scalar field
@@ -146,44 +147,16 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 				arch.readRawData(tempBuffer, len);
 			}
 
-			// we need to copy the data into the correct fields of the LasExtraScalarField object, because the class size changed in 2026SEP28
-			// DataType      type{Undocumented};				--> 4 bytes
-			// DimensionSize dimensions{DimensionSize::One};	--> 4 bytes
-			// uint8_t       options{0};						--> 1 byte
-			// char          name[MAX_NAME_SIZE + 1]			--> 33 bytes
-			// char          description[MAX_DESCRIPTION_SIZE]	--> 32 bytes
-			// uint8_t       noData[MAX_DIM_SIZE][8]			--> 24 bytes
-			// uint8_t       mins[MAX_DIM_SIZE][8]				--> 24 bytes
-			// uint8_t       maxs[MAX_DIM_SIZE][8]				--> 24 bytes
-			// double        scales[MAX_DIM_SIZE]				--> 24 bytes
-			// double        offsets[MAX_DIM_SIZE]				--> 24 bytes
-			// sub-total										--> 194 bytes
-			e.type       = static_cast<LasExtraScalarField::DataType>(*reinterpret_cast<uint32_t*>(tempBuffer));
-			e.dimensions = static_cast<LasExtraScalarField::DimensionSize>(*reinterpret_cast<uint32_t*>(tempBuffer + 4));
-			e.options    = *reinterpret_cast<uint8_t*>(tempBuffer + 8);
-			int nameSize = pre2026SEP28.value() ? LasExtraScalarField::MAX_NAME_SIZE : LasExtraScalarField::MAX_NAME_SIZE + 1;
-			int offset   = 9;
-			strncpy(e.name, tempBuffer + offset, nameSize);
-			offset += nameSize;
-			strncpy(e.description, tempBuffer + offset, LasExtraScalarField::MAX_DESCRIPTION_SIZE);
-			offset += LasExtraScalarField::MAX_DESCRIPTION_SIZE;
-			for (int i = 0; i < LasExtraScalarField::MAX_DIM_SIZE; ++i)
+			// we need to copy the data into the correct fields of the LasExtraScalarField object,
+			// because the class size changed in 2026SEP28
+			if (pre2026SEP28.value())
 			{
-				memcpy(e.noData[i], tempBuffer + offset + i * 24, 8);
-				memcpy(e.mins[i], tempBuffer + offset + 24 + i * 24, 8);
-				memcpy(e.maxs[i], tempBuffer + offset + 48 + i * 24, 8);
-				memcpy(&e.scales[i], tempBuffer + 152 + i * 8, sizeof(double)); // always 152 because of padding
-				memcpy(&e.offsets[i], tempBuffer + 152 + 24 + i * 8, sizeof(double));
+				reinterpret_cast<LasExtraScalarFieldPre2026SEP28*>(tempBuffer)->ToLasExtraScalarField(e);
 			}
-			offset = 152 + 48; // = 200
-
-			// unsigned byteOffset{0} --> 4 bytes
-			e.byteOffset = *reinterpret_cast<unsigned*>(tempBuffer + offset);
-			offset += 4;
-			// ??? scalarFields[MAX_DIM_SIZE] --> either 3 pointers (24 bytes), or 3 smart pointers (48 bytes)
-			qint64 shift = (pre2026SEP28.value() ? 3 * sizeof(double*) : 3 * sizeof(std::shared_ptr<ccScalarField>));
-			// char ccName[MAX_NAME_SIZE + 8] --> 40 bytes
-			strncpy(e.ccName, tempBuffer + offset + shift, LasExtraScalarField::MAX_NAME_SIZE + 8);
+			else
+			{
+				reinterpret_cast<LasExtraScalarFieldPost2026SEP28*>(tempBuffer)->ToLasExtraScalarField(e);
+			}
 		}
 		object.extraScalarFields.push_back(e);
 	}

@@ -31,3 +31,30 @@ target_link_libraries( TestLasExtraBytesEvlr
 )
 
 add_test( NAME TestLasExtraBytesEvlr COMMAND TestLasExtraBytesEvlr )
+
+add_executable( TestLasVlrMetadata )
+
+target_sources( TestLasVlrMetadata
+	PRIVATE
+		${CMAKE_CURRENT_LIST_DIR}/TestLasVlrMetadata.cpp
+		${CMAKE_CURRENT_LIST_DIR}/../src/LasDetails.cpp
+		${CMAKE_CURRENT_LIST_DIR}/../src/LasExtraScalarField.cpp
+		${CMAKE_CURRENT_LIST_DIR}/../src/LasScalarField.cpp
+		${CMAKE_CURRENT_LIST_DIR}/../src/LasVlr.cpp
+		${CMAKE_CURRENT_LIST_DIR}/../src/CopcLoader.cpp
+)
+
+target_include_directories( TestLasVlrMetadata
+	PRIVATE
+		${CMAKE_CURRENT_LIST_DIR}/../include
+)
+
+target_link_libraries( TestLasVlrMetadata
+	PRIVATE
+		QCC_DB_LIB
+		QCC_IO_LIB
+		LASzip::LASzip
+		Qt6::Test
+)
+
+add_test( NAME TestLasVlrMetadata COMMAND TestLasVlrMetadata )

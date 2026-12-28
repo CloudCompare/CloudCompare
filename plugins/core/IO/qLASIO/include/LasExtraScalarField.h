@@ -162,3 +162,49 @@ class LasExtraScalarField
 	// we have to alter the real name
 	char ccName[MAX_NAME_SIZE + 8] = {0};
 };
+
+template <int NameSize, int PointerCount>
+/// Utility class to read older BIN files
+struct alignas(8) LasExtraScalarFieldDumpTpl
+{
+	int32_t  type;
+	int32_t  dimensions;
+	uint8_t  options;
+	char     name[NameSize];
+	char     description[32];
+	uint8_t  noData[3][8];
+	uint8_t  mins[3][8];
+	uint8_t  maxs[3][8];
+	double   scales[3];
+	double   offsets[3];
+	unsigned byteOffset;
+	uint64_t scalarFields[PointerCount];
+	char     ccName[40];
+
+	void ToLasExtraScalarField(LasExtraScalarField& e) const
+	{
+		e.type       = static_cast<LasExtraScalarField::DataType>(type);
+		e.dimensions = static_cast<LasExtraScalarField::DimensionSize>(dimensions);
+		e.options    = options;
+		static_assert(LasExtraScalarField::MAX_NAME_SIZE + 1 >= NameSize, "MAX_NAME_SIZE must be >= NameSize");
+		strncpy(e.name, name, NameSize);
+		static_assert(LasExtraScalarField::MAX_DESCRIPTION_SIZE >= 32, "MAX_DESCRIPTION_SIZE must be >= 32");
+		strncpy(e.description, description, 32);
+		static_assert(LasExtraScalarField::MAX_DIM_SIZE >= 3, "MAX_DIM_SIZE must be >= 3");
+		for (int i = 0; i < 3; ++i)
+		{
+			memcpy(e.noData[i], noData[i], 8);
+			memcpy(e.mins[i], mins[i], 8);
+			memcpy(e.maxs[i], maxs[i], 8);
+			e.scales[i]  = scales[i];
+			e.offsets[i] = offsets[i];
+		}
+		e.byteOffset = byteOffset;
+		static_assert(LasExtraScalarField::MAX_NAME_SIZE + 8 >= 40, "MAX_NAME_SIZE + 8 must be >= 40");
+		strncpy(e.ccName, ccName, 40);
+	}
+};
+using LasExtraScalarFieldPre2026SEP28  = LasExtraScalarFieldDumpTpl<32, 3>; /// Before 28 Sept 2026
+using LasExtraScalarFieldPost2026SEP28 = LasExtraScalarFieldDumpTpl<33, 6>; /// After 28 Sept 2026 (2.14.beta2 to 2.14.0)
+static_assert(sizeof(LasExtraScalarFieldPre2026SEP28) == 272);
+static_assert(sizeof(LasExtraScalarFieldPost2026SEP28) == 296);

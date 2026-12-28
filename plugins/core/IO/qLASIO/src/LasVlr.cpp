@@ -87,6 +87,7 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 	}
 	std::optional<bool> pre2026SEP28;
 	bool                hasNextBuffer = false;
+	char                tempBuffer[296]; // outside of the loop, as it may contain the start of the next field
 
 	object.extraScalarFields.reserve(extraScalarFieldCount);
 	for (quint64 i = 0; i < extraScalarFieldCount; ++i)
@@ -99,7 +100,6 @@ QDataStream& operator>>(QDataStream& arch, LasVlr& object)
 		else
 		{
 			// we need to keep it for backward compatibility with old BIN files
-			char tempBuffer[296];
 			if (!pre2026SEP28.has_value())
 			{
 				// the first time, we need to determine if it was pre 2026SEP28 or post 2026SEP28

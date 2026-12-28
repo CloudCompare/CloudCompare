@@ -4,6 +4,7 @@
 // qCC_db
 #include <ccHObject.h>
 #include <ccPointCloud.h>
+#include <ccScalarField.h>
 
 // qCC_io
 #include <FileIO.h>
@@ -44,6 +45,37 @@ static ccPointCloud* CreateCloud()
 		cloud->addNorm(N);
 	}
 	return cloud;
+}
+
+// adds colors and/or an 'Intensity' scalar field (saved as the E57 intensity)
+static bool AddColorsAndIntensity(ccPointCloud* cloud, bool withColors, bool withIntensity)
+{
+	if (withColors)
+	{
+		if (!cloud->reserveTheRGBTable())
+		{
+			return false;
+		}
+		for (unsigned i = 0; i < cloud->size(); ++i)
+		{
+			cloud->addColor(ccColor::Rgb(static_cast<ColorCompType>(i * 10), 128, 255));
+		}
+	}
+	if (withIntensity)
+	{
+		int sfIndex = cloud->addScalarField("Intensity");
+		if (sfIndex < 0)
+		{
+			return false;
+		}
+		ccScalarField::Shared sf = cloud->getCCScalarField(sfIndex);
+		for (unsigned i = 0; i < cloud->size(); ++i)
+		{
+			sf->setValue(i, static_cast<ScalarType>(i) / cloud->size());
+		}
+		sf->computeMinAndMax();
+	}
+	return true;
 }
 
 static CC_FILE_ERROR Save(FileIOFilter& filter, ccHObject* entity, const QString& filename)
@@ -132,6 +164,52 @@ class TestE57Filter : public QObject
 				QVERIFY(std::abs(LN.u[d] - N.u[d]) <= NormalTolerance);
 			}
 		}
+	}
+
+	void colorsOrIntensityShownOnLoad_data()
+	{
+		QTest::addColumn<bool>("withColors");
+		QTest::addColumn<bool>("withIntensity");
+
+		QTest::newRow("colors and intensity") << true << true;
+		QTest::newRow("intensity only") << false << true;
+		QTest::newRow("colors only") << true << false;
+	}
+
+	// colors are shown if any (as with LAS files), else the intensities
+	void colorsOrIntensityShownOnLoad()
+	{
+		QFETCH(bool, withColors);
+		QFETCH(bool, withIntensity);
+
+		QTemporaryDir dir;
+		QVERIFY(dir.isValid());
+		const QString filename = QDir(dir.path()).filePath("cloud.e57");
+
+		ccHObject     originalContainer;
+		ccPointCloud* original = CreateCloud();
+		originalContainer.addChild(original);
+		QVERIFY(AddColorsAndIntensity(original, withColors, withIntensity));
+
+		E57Filter filter;
+		QCOMPARE(Save(filter, original, filename), CC_FERR_NO_ERROR);
+
+		ccHObject container;
+		QCOMPARE(Load(filter, filename, container), CC_FERR_NO_ERROR);
+
+		ccHObject::Container clouds;
+		container.filterChildren(clouds, true, CC_TYPES::POINT_CLOUD, true);
+		QCOMPARE(clouds.size(), static_cast<size_t>(1));
+		ccPointCloud* loadedCloud = static_cast<ccPointCloud*>(clouds.front());
+
+		QCOMPARE(loadedCloud->hasColors(), withColors);
+		QCOMPARE(loadedCloud->colorsShown(), withColors);
+		QCOMPARE(loadedCloud->sfShown(), !withColors);
+
+		// the intensities are still loaded and selected
+		const int intensityIndex = loadedCloud->getScalarFieldIndexByName("Intensity");
+		QCOMPARE(intensityIndex >= 0, withIntensity);
+		QCOMPARE(loadedCloud->getCurrentDisplayedScalarFieldIndex(), intensityIndex);
 	}
 };
 

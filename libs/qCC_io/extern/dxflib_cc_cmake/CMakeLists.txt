@@ -3,10 +3,6 @@ project(dxflib VERSION 3.26.4 LANGUAGES CXX)
 
 add_library(${PROJECT_NAME} STATIC)
 
-IF(WIN32) # Should not be usefull with static build
-	SET(RC ${CMAKE_CURRENT_LIST_DIR}/../dxflib/dxflib.rc)
-ENDIF()
-
 target_sources( ${PROJECT_NAME}
 	PRIVATE
 		${CMAKE_CURRENT_LIST_DIR}/../dxflib/src/dl_attributes.h
@@ -21,7 +17,6 @@ target_sources( ${PROJECT_NAME}
 		${CMAKE_CURRENT_LIST_DIR}/../dxflib/src/dl_writer.h
 		${CMAKE_CURRENT_LIST_DIR}/../dxflib/src/dl_writer_ascii.cpp
 		${CMAKE_CURRENT_LIST_DIR}/../dxflib/src/dl_writer_ascii.h
-		${RC}
 )
 
 target_include_directories(dxflib PUBLIC

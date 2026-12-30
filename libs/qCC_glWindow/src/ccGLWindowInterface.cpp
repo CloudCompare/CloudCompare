@@ -55,7 +55,7 @@
 // STL
 #include <array>
 
-#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+#if defined(Q_OS_MACOS) || defined(Q_OS_LINUX)
 #include <QDir>
 #endif
 
@@ -4646,7 +4646,7 @@ bool ccGLWindowInterface::processEvents(QEvent* evt)
 		case Qt::PanNativeGesture:
 			break;
 		case Qt::ZoomNativeGesture:
-#if defined(Q_OS_MAC)
+#if defined(Q_OS_MACOS)
 		{
 			float pseudo_wheelDelta_deg = static_cast<float>(value * CC_ZOOM_GESTURE_TO_DEG);
 			onWheelEvent(pseudo_wheelDelta_deg);
@@ -4719,7 +4719,7 @@ bool ccGLWindowInterface::processEvents(QEvent* evt)
 				if (m_touchBaseDist != 0.0)
 				{
 					float pseudo_wheelDelta_deg = dist < m_touchBaseDist ? -15.0f : 15.0f;
-#if !defined(Q_OS_MAC)
+#if !defined(Q_OS_MACOS)
 					onWheelEvent(pseudo_wheelDelta_deg);
 					Q_EMIT m_signalEmitter->mouseWheelRotated(pseudo_wheelDelta_deg);
 #endif

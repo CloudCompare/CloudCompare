@@ -282,7 +282,7 @@ bool ccPluginManager::isEnabled(const ccPluginInterface* plugin) const
 void ccPluginManager::loadFromPathsAndAddToList()
 {
 	const QStringList nameFilters{
-#if defined(Q_OS_MAC)
+#if defined(Q_OS_MACOS)
 	    "*.dylib"
 #elif defined(Q_OS_WIN)
 	    "*.dll"

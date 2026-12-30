@@ -74,7 +74,7 @@ void ccApplicationBase::InitOpenGL()
 #endif
 		format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 		format.setVersion(2, 1); // must be 2.1 - see ccGLWindowInterface::functions()
 		format.setProfile(QSurfaceFormat::CoreProfile);
 #endif
@@ -102,7 +102,7 @@ ccApplicationBase::ccApplicationBase(int& argc, char** argv, bool isCommandLine,
 
 	setupPaths();
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	// Mac OS X apps don't show icons in menus
 	setAttribute(Qt::AA_DontShowIconsInMenus);
 #endif
@@ -184,7 +184,7 @@ void ccApplicationBase::setupPaths()
 	QDir appDir = QCoreApplication::applicationDirPath();
 
 	// Set up our shader and plugin paths
-#if defined(Q_OS_MAC)
+#if defined(Q_OS_MACOS)
 #if defined(CC_INSTALL_FHS_LAYOUT)
 	{
 		// Installed like on Linux (OPTION_DEPLOY_QT=OFF, e.g. by a package manager):

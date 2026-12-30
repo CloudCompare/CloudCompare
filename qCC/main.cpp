@@ -63,7 +63,7 @@
 
 static bool IsCommandLine(int argc, char** argv)
 {
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	// On macOS, when double-clicking the application, the Finder (sometimes!) adds a command-line parameter
 	// like "-psn_0_582385" which is a "process serial number".
 	// We need to recognize this and discount it when determining if we are running on the command line or not.
@@ -306,7 +306,7 @@ int main(int argc, char** argv)
 		// change the default path to the application one (do this AFTER processing the command line)
 		QDir workingDir = QCoreApplication::applicationDirPath();
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 		// This makes sure that our "working directory" is not within the application bundle
 		if (workingDir.dirName() == "MacOS")
 		{

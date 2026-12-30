@@ -223,7 +223,7 @@ MainWindow::MainWindow()
 
 	ccTranslationManager::Get().populateMenu(m_ui->menuLanguage, ccApp->translationPath());
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	m_ui->actionAbout->setMenuRole(QAction::AboutRole);
 	m_ui->actionAboutPlugins->setMenuRole(QAction::ApplicationSpecificRole);
 
@@ -7148,7 +7148,7 @@ void MainWindow::toggleFullScreen(bool state)
 	else
 		showNormal();
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	if (state)
 	{
 		m_ui->actionFullScreen->setText(tr("Exit Full Screen"));

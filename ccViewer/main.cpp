@@ -62,7 +62,7 @@ int main(int argc, char* argv[])
 
 	QDir workingDir = QCoreApplication::applicationDirPath();
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	// This makes sure that our "working directory" is not within the application bundle
 	if (workingDir.dirName() == "MacOS")
 	{
@@ -166,7 +166,7 @@ int main(int argc, char* argv[])
 		}
 	}
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	// process events to load any files on the command line
 	QCoreApplication::processEvents();
 #endif

@@ -13,6 +13,12 @@ endif()
 # Add our cmake module path so we don't need relative paths for these
 list( APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/" )
 
+# Copy Qt and the other dependencies next to the applications (macdeployqt /
+# windeployqt). Package managers that provide them turn this off.
+# Defined before including DeployQt.cmake, which discovers macdeployqt /
+# windeployqt only when this option is ON.
+option( OPTION_DEPLOY_QT "Bundle Qt and the other dependencies with the applications (macOS, Windows)" ON )
+
 include( CMakePolicies )
 include( CMakeSetCompilerOptions )
 include( DeployQt )
@@ -29,10 +35,7 @@ endif()
 # Default debug suffix for libraries.
 set( CMAKE_DEBUG_POSTFIX "d" )
 
-# Copy Qt and the other dependencies next to the applications (macdeployqt /
-# windeployqt). Package managers that provide them turn this off.
-option( OPTION_DEPLOY_QT "Bundle Qt and the other dependencies with the applications (macOS, Windows)" ON )
-# Without them, macOS uses the Linux layout: bin/, lib/cloudcompare, share/cloudcompare
+# Without OPTION_DEPLOY_QT, macOS uses the Linux layout: bin/, lib/cloudcompare, share/cloudcompare
 if( APPLE AND OPTION_DEPLOY_QT )
 	set( CC_MACOS_BUNDLE ON )
 else()

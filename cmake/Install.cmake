@@ -122,7 +122,7 @@ function( InstallPlugins )
 	message( STATUS " Destination: ${INSTALL_PLUGINS_DEST_PATH}/${INSTALL_PLUGINS_DEST_FOLDER}" )
 
 	# If we have gl or standard plugins, check that our shader destination folder is valid
-	if( NOT "io" IN_LIST INSTALL_PLUGINS_TYPE )
+	if( "gl" IN_LIST INSTALL_PLUGINS_TYPES OR "standard" IN_LIST INSTALL_PLUGINS_TYPES )
 		if( NOT INSTALL_PLUGINS_SHADER_DEST_PATH )
 			message( FATAL_ERROR "InstallPlugins: SHADER_DEST_PATH not specified" )
 		endif()

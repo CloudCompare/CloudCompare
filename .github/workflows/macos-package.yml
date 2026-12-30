@@ -65,9 +65,9 @@ jobs:
           echo "volume=CloudCompare $version" >> "$GITHUB_OUTPUT"
 
       - name: Install pixi
-        uses: prefix-dev/setup-pixi@v0.11.3
+        uses: prefix-dev/setup-pixi@v0.11.4
         with:
-          pixi-version: v0.86.0
+          pixi-version: v0.87.0
           environments: build
           frozen: true
 

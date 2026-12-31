@@ -1,4 +1,4 @@
-project( ccViewer VERSION 1.42.0 )
+project( ccViewer VERSION 1.42.1 )
 
 include_directories( ${CloudComparePlugins_SOURCE_DIR} )
 include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
@@ -68,6 +68,28 @@ target_link_libraries( ${PROJECT_NAME}
 # Add custom preprocessor definitions
 target_compile_definitions( ${PROJECT_NAME} PUBLIC CC_VIEWER )
 
+# Inject the version and build date at cmake config time. __DATE__ is unusable in
+# some environments producing an "impossible" build date.
+# Override with -DCC_APP_BUILD_DATE=YYYY-MM-DD.
+if( NOT DEFINED CC_APP_BUILD_DATE )
+	string( TIMESTAMP CC_APP_BUILD_DATE "%Y-%m-%d" UTC )
+endif()
+if( NOT DEFINED CC_APP_VERSION )
+	set( CC_APP_VERSION "${PROJECT_VERSION}" )
+	if( CC_VERSION_SUFFIX )
+		set( CC_APP_VERSION "${CC_APP_VERSION}.${CC_VERSION_SUFFIX}" )
+	endif()
+	if( CC_RELEASE_CODENAME )
+		set( CC_APP_VERSION "${CC_APP_VERSION} ${CC_RELEASE_CODENAME}" )
+	endif()
+endif()
+
+target_compile_definitions( ${PROJECT_NAME}
+	PRIVATE
+		CC_APP_VERSION="${CC_APP_VERSION}"
+		CC_APP_BUILD_DATE="${CC_APP_BUILD_DATE}"
+)
+
 if (WIN32)
 	if (MSVC)
 		set_target_properties( ${PROJECT_NAME} PROPERTIES LINK_FLAGS " /MANIFEST:NO" )
@@ -133,7 +155,3 @@ else()
 		SHADER_DEST_FOLDER "shaders"
 )
 endif()
-
-# Add a 'fake' custom target to force the recompilation of ccApplication.ccp in order to
-# always get an up-to-date version number (based on the current date)
-add_custom_target(CC_VIEWER_UPDATE_VERSION ALL COMMAND ${CMAKE_COMMAND} -E touch_nocreate ${CMAKE_CURRENT_SOURCE_DIR}/ccViewerApplication.cpp)

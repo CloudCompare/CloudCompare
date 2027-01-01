@@ -102,9 +102,7 @@ function( InstallPlugins )
 	else()
 		foreach( type ${INSTALL_PLUGINS_TYPES} )
 			if( NOT "${type}" IN_LIST VALID_TYPES )
-				# In cmake 3.12:
-				# list( JOIN VALID_TYPES ", " VALID_TYPES_STR )
-				string( REPLACE ";" ", " VALID_TYPES_STR "${VALID_TYPES}" )
+				list( JOIN VALID_TYPES ", " VALID_TYPES_STR )
 
 				message( FATAL_ERROR "InstallPlugins: Did not find proper TYPES. Valid values are: ${VALID_TYPES_STR}" )
 			endif()
@@ -172,7 +170,6 @@ function( InstallPlugins )
 endfunction()
 
 # _InstallSharedTarget should only be called by one of the functions above.
-# It was factored out to provide cmake < 3.13 a way to install shared libs.
 #
 # Arguments:
 #	DEST_FOLDER The name of the directory to install the shared lib in.
@@ -191,60 +188,36 @@ function( _InstallSharedTarget )
 	set( shared_target "${INSTALL_SHARED_TARGET_TARGET}" )
 	set( full_path "${INSTALL_SHARED_TARGET_DEST_PATH}/${INSTALL_SHARED_TARGET_DEST_FOLDER}" )
 
-	# Before CMake 3.13, install(TARGETS) would only accept targets created in the same directory scope
-	# This makes it difficult to work with submodules.
-	# This can be cleaned up when we move to a minimum CMake of 3.13 or higher
-	# https://gitlab.kitware.com/cmake/cmake/-/merge_requests/2152
-	if ( ${CMAKE_VERSION} VERSION_LESS "3.13.0" )
-		# Basic hack: construct the name of the dynamic library ("target_shared_lib") and install using
-		# install(FILES) instead of install(TARGETS)
-
-		if ( APPLE OR UNIX )
-			set( lib_prefix "lib" )
-		endif()
-
-		if ( CMAKE_BUILD_TYPE STREQUAL "Debug" )
-			get_target_property( lib_postfix ${shared_target} DEBUG_POSTFIX)
-		endif()
-
-		get_target_property( target_bin_dir ${shared_target} BINARY_DIR )
-
-		set( target_shared_lib "${target_bin_dir}/${lib_prefix}${shared_target}${lib_postfix}${CMAKE_SHARED_LIBRARY_SUFFIX}" )
-
-		copy_files( "${target_shared_lib}" "${full_path}" 1 )
-
-	else()
-		if( WIN32 )
-			if( NOT CMAKE_CONFIGURATION_TYPES )
-				install(
-					TARGETS ${shared_target}
-					RUNTIME DESTINATION ${full_path}
-				)
-			else()
-				install(
-					TARGETS ${shared_target}
-					CONFIGURATIONS Debug
-					RUNTIME DESTINATION ${INSTALL_SHARED_TARGET_DEST_PATH}_debug/${INSTALL_SHARED_TARGET_DEST_FOLDER}
-				)
-
-				install(
-					TARGETS ${shared_target}
-					CONFIGURATIONS Release
-					RUNTIME DESTINATION ${full_path}
-				)
-
-				install(
-					TARGETS ${shared_target}
-					CONFIGURATIONS RelWithDebInfo
-					RUNTIME DESTINATION ${INSTALL_SHARED_TARGET_DEST_PATH}_withDebInfo/${INSTALL_SHARED_TARGET_DEST_FOLDER}
-				)
-			endif()
+	if( WIN32 )
+		if( NOT CMAKE_CONFIGURATION_TYPES )
+			install(
+				TARGETS ${shared_target}
+				RUNTIME DESTINATION ${full_path}
+			)
 		else()
-			install( TARGETS ${shared_target}
-				LIBRARY DESTINATION ${full_path}
-				COMPONENT Runtime
+			install(
+				TARGETS ${shared_target}
+				CONFIGURATIONS Debug
+				RUNTIME DESTINATION ${INSTALL_SHARED_TARGET_DEST_PATH}_debug/${INSTALL_SHARED_TARGET_DEST_FOLDER}
+			)
+
+			install(
+				TARGETS ${shared_target}
+				CONFIGURATIONS Release
+				RUNTIME DESTINATION ${full_path}
+			)
+
+			install(
+				TARGETS ${shared_target}
+				CONFIGURATIONS RelWithDebInfo
+				RUNTIME DESTINATION ${INSTALL_SHARED_TARGET_DEST_PATH}_withDebInfo/${INSTALL_SHARED_TARGET_DEST_FOLDER}
 			)
 		endif()
+	else()
+		install( TARGETS ${shared_target}
+			LIBRARY DESTINATION ${full_path}
+			COMPONENT Runtime
+		)
 	endif()
 endfunction()
 
@@ -265,7 +238,6 @@ function( _InstallFiles )
 
 	# For readability
 	set( files "${INSTALL_FILES_FILES}" )
-	set( full_path "${INSTALL_FILES_DEST_PATH}/${INSTALL_FILES_DEST_FOLDER}" )
 	cmake_path(SET full_path NORMALIZE "${INSTALL_FILES_DEST_PATH}/${INSTALL_FILES_DEST_FOLDER}" )
 
 	if( WIN32 )

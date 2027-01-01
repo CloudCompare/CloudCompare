@@ -19,7 +19,6 @@ list( APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/" )
 # windeployqt only when this option is ON.
 option( OPTION_DEPLOY_QT "Bundle Qt and the other dependencies with the applications (macOS, Windows)" ON )
 
-include( CMakePolicies )
 include( CMakeSetCompilerOptions )
 include( DeployQt )
 

@@ -86,8 +86,20 @@ QString ccApplication::GetMinCCVersionForFileVersion(short fileVersion)
 	return s_fileVersionToCCVersion.getMinCCVersion(fileVersion);
 }
 
+#ifdef CC_APP_VERSION
+#define CC_APP_VERSION_STR CC_APP_VERSION
+#else
+#define CC_APP_VERSION_STR "2.14.1.alpha Zaporijia"
+#endif
+
+#ifdef CC_APP_BUILD_DATE
+#define CC_APP_BUILD_DATE_STR CC_APP_BUILD_DATE
+#else
+#define CC_APP_BUILD_DATE_STR __DATE__
+#endif
+
 ccApplication::ccApplication(int& argc, char** argv, bool isCommandLine)
-    : ccApplicationBase(argc, argv, isCommandLine, QString("2.14.1.alpha Zaporijia (%1)").arg(__DATE__))
+    : ccApplicationBase(argc, argv, isCommandLine, QString(QStringLiteral("%1 (%2)").arg(CC_APP_VERSION_STR, CC_APP_BUILD_DATE_STR)))
 {
 	setApplicationName("CloudCompare");
 

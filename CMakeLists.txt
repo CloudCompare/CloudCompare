@@ -2,6 +2,13 @@ cmake_minimum_required( VERSION 3.20 )
 
 project( CloudCompareProjects )
 
+if( NOT DEFINED CC_VERSION_SUFFIX )
+	set( CC_VERSION_SUFFIX "alpha" )
+endif()
+if( NOT DEFINED CC_RELEASE_CODENAME )
+	set( CC_RELEASE_CODENAME "Zaporijia" )
+endif()
+
 # One shouldn't generate the BUILD project directly in the SOURCES folder!
 if ( ${CMAKE_CURRENT_BINARY_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR} )
 	if ( NOT SAME_BUILD_AND_SOURCE_FOLDER_WARNING_ALREADY_ISSUED )

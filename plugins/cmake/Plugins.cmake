@@ -32,10 +32,7 @@ function( AddPlugin )
 	# Check that we were given a valid type
 	set( VALID_TYPES "gl" "io" "standard" )
 	if( NOT "${ADD_PLUGIN_TYPE}" IN_LIST VALID_TYPES )
-		# In cmake 3.12:
-		# list( JOIN VALID_TYPES ", " VALID_TYPES_STR )
-		string( REPLACE ";" ", " VALID_TYPES_STR "${VALID_TYPES}" )
-
+		list( JOIN VALID_TYPES ", " VALID_TYPES_STR )
 		message( FATAL_ERROR "AddPlugin: Did not find proper TYPE. Valid values are: ${VALID_TYPES_STR}" )
 	endif()
 

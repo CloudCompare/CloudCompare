@@ -88,7 +88,7 @@ void ccGui::ParamStruct::reset()
 	colorScaleShaderSupported = false;
 	colorScaleRampWidth       = 50;
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 	defaultFontSize = 12;
 	labelFontSize   = 10;
 #else

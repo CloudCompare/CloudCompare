@@ -42,7 +42,7 @@ endif()
 target_link_libraries( ${PROJECT_NAME}
 	PUBLIC
 		QCC_DB_LIB
-		Qt::Concurrent
+		Qt6::Concurrent
 )
 
 if( OPTION_USE_GDAL )

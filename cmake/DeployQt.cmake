@@ -15,8 +15,9 @@ get_filename_component( qt6_bin_dir ${qmake_location} DIRECTORY )
 # and 6.11.2 https://github.com/conda-forge/qt-main-feedstock/pull/418
 option( OPTION_DEPLOY_QT_CONDA "Use the conda qtpaths6.exe with windeployqt (conda/pixi Qt on Windows)" OFF )
 
-if ( NOT OPTION_DEPLOY_QT )
-	# the applications are installed without their dependencies (see DeployQt)
+if ( OPTION_DEPLOY_QT )
+	# Only discover macdeployqt / windeployqt when deploying Qt (see DeployQt).
+	# When OFF, DeployQt() returns early and the tools are not needed.
 	if ( APPLE )
 		find_program( mac_deploy_qt macdeployqt HINTS "${qt6_bin_dir}" )
 

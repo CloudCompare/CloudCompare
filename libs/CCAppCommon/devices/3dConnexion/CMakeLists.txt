@@ -68,9 +68,6 @@ elseif( OPTION_SUPPORT_3DMOUSE_WITH_HIDAPI )
 		set( BUILD_SHARED_LIBS "${CURRENT_BUILD_SHARED_LIBS}" )
 	endif()
 
-	# Allow target_link_libraries() to act on targets defined in the parent directory.
-	cmake_policy( SET CMP0079 NEW )
-
 	# Optional verbose logging of raw HID reports to the CloudCompare console.
 	# Off by default; turn on to diagnose device-specific report formats.
 	option( OPTION_HID_DEBUG "Enable verbose HID report logging (3D mouse)" OFF )
